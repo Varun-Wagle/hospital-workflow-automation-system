@@ -29,6 +29,9 @@ class RolePolicyOut(BaseModel):
     can_view_audit_logs: bool
     can_manage_intake: bool
     can_verify_ocr: bool
+    can_manage_appointments: bool
+    can_manage_roster: bool
+    can_approve_shift_swaps: bool
     can_manage_policies: bool
     updated_at: datetime
 
@@ -42,6 +45,9 @@ class RolePolicyUpdate(BaseModel):
     can_view_audit_logs: Optional[bool] = None
     can_manage_intake: Optional[bool] = None
     can_verify_ocr: Optional[bool] = None
+    can_manage_appointments: Optional[bool] = None
+    can_manage_roster: Optional[bool] = None
+    can_approve_shift_swaps: Optional[bool] = None
     can_manage_policies: Optional[bool] = None
 
 

@@ -41,6 +41,9 @@ class RolePolicy(Base):
     can_view_audit_logs: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_manage_intake: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_verify_ocr: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_manage_appointments: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_manage_roster: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_approve_shift_swaps: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_manage_policies: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     updated_at: Mapped[datetime] = mapped_column(

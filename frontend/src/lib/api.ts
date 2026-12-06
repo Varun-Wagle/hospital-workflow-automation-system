@@ -1,9 +1,15 @@
 import type {
+  Appointment,
   AuthSession,
   IntakeSessionDetail,
   IntakeSessionSummary,
   OCRScanRecord,
   RolePolicy,
+  ShiftSwapRequest,
+  StaffMember,
+  StaffShift,
+  VolumeForecast,
+  WaitlistEntry,
   WorkflowEvent,
 } from "./types";
 
@@ -199,5 +205,128 @@ export const api = {
 
   async listWorkflowEvents(limit = 30): Promise<WorkflowEvent[]> {
     return apiFetch<WorkflowEvent[]>(`/api/v1/intake/workflow-events?limit=${limit}`);
+  },
+
+  // Module 2: Appointment & Staff Scheduling
+  async listAppointments(department?: string): Promise<Appointment[]> {
+    const q = department ? `?department=${encodeURIComponent(department)}` : "";
+    return apiFetch<Appointment[]>(`/api/v1/scheduling/appointments${q}`);
+  },
+
+  async createAppointment(payload: {
+    patient_name: string;
+    patient_phone: string;
+    patient_email?: string;
+    department: string;
+    clinician_name: string;
+    visit_type: string;
+    scheduled_start: string;
+    scheduled_end: string;
+    reminder_channel: "sms" | "whatsapp";
+  }): Promise<Appointment> {
+    return apiFetch<Appointment>("/api/v1/scheduling/appointments", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async sendReminder(appointmentId: string, channel: "sms" | "whatsapp"): Promise<Appointment> {
+    return apiFetch<Appointment>(`/api/v1/scheduling/appointments/${appointmentId}/send-reminder`, {
+      method: "POST",
+      body: JSON.stringify({ channel }),
+    });
+  },
+
+  async sendInboundReply(payload: {
+    appointment_id: string;
+    channel: "sms" | "whatsapp";
+    message_body: string;
+  }): Promise<{
+    appointment: Appointment;
+    parsed_intent: string;
+    reply_message: string;
+    backfilled_appointment?: Appointment | null;
+  }> {
+    return apiFetch("/api/v1/scheduling/appointments/inbound-reply", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listWaitlist(): Promise<WaitlistEntry[]> {
+    return apiFetch<WaitlistEntry[]>("/api/v1/scheduling/waitlist");
+  },
+
+  async addWaitlistEntry(payload: {
+    patient_name: string;
+    patient_phone: string;
+    department: string;
+    preferred_window: "morning" | "afternoon" | "any";
+    urgency_score: number;
+  }): Promise<WaitlistEntry> {
+    return apiFetch<WaitlistEntry>("/api/v1/scheduling/waitlist", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listStaff(department?: string): Promise<StaffMember[]> {
+    const q = department ? `?department=${encodeURIComponent(department)}` : "";
+    return apiFetch<StaffMember[]>(`/api/v1/scheduling/staff${q}`);
+  },
+
+  async listForecasts(department?: string): Promise<VolumeForecast[]> {
+    const q = department ? `?department=${encodeURIComponent(department)}` : "";
+    return apiFetch<VolumeForecast[]>(`/api/v1/scheduling/forecasts${q}`);
+  },
+
+  async listShifts(department?: string): Promise<StaffShift[]> {
+    const q = department ? `?department=${encodeURIComponent(department)}` : "";
+    return apiFetch<StaffShift[]>(`/api/v1/scheduling/shifts${q}`);
+  },
+
+  async generateRoster(payload: {
+    department: string;
+    start_date: string;
+    days: number;
+  }): Promise<{
+    department: string;
+    created_shifts: StaffShift[];
+    unfilled_gaps: Record<string, unknown>[];
+  }> {
+    return apiFetch("/api/v1/scheduling/roster/generate", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listShiftSwaps(): Promise<ShiftSwapRequest[]> {
+    return apiFetch<ShiftSwapRequest[]>("/api/v1/scheduling/shift-swaps");
+  },
+
+  async requestShiftSwap(payload: {
+    shift_id: string;
+    target_staff_id: string;
+    reason: string;
+  }): Promise<ShiftSwapRequest> {
+    return apiFetch<ShiftSwapRequest>("/api/v1/scheduling/shift-swaps", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async reviewShiftSwap(
+    swapId: string,
+    decision: "approved" | "rejected",
+    review_notes?: string
+  ): Promise<ShiftSwapRequest> {
+    return apiFetch<ShiftSwapRequest>(`/api/v1/scheduling/shift-swaps/${swapId}/review`, {
+      method: "POST",
+      body: JSON.stringify({ decision, review_notes }),
+    });
+  },
+
+  async listSchedulingEvents(limit = 30): Promise<WorkflowEvent[]> {
+    return apiFetch<WorkflowEvent[]>(`/api/v1/scheduling/workflow-events?limit=${limit}`);
   },
 };

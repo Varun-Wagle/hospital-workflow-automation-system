@@ -20,6 +20,9 @@ export interface RolePolicy {
   can_view_audit_logs: boolean;
   can_manage_intake: boolean;
   can_verify_ocr: boolean;
+  can_manage_appointments: boolean;
+  can_manage_roster: boolean;
+  can_approve_shift_swaps: boolean;
   can_manage_policies: boolean;
   updated_at: string;
 }
@@ -197,5 +200,111 @@ export interface WorkflowEvent {
   delivery_status: string;
   http_status?: number | null;
   response_body?: string | null;
+  created_at: string;
+}
+
+export interface ReminderMessageLog {
+  id: string;
+  appointment_id: string;
+  direction: "outbound" | "inbound";
+  channel: "sms" | "whatsapp";
+  sender_or_recipient: string;
+  message_body: string;
+  parsed_intent?: string | null;
+  created_at: string;
+}
+
+export interface Appointment {
+  id: string;
+  patient_id?: string | null;
+  patient_name: string;
+  patient_phone: string;
+  patient_email?: string | null;
+  department: string;
+  clinician_id?: string | null;
+  clinician_name: string;
+  visit_type: string;
+  scheduled_start: string;
+  scheduled_end: string;
+  status: string;
+  reminder_channel: "sms" | "whatsapp";
+  reminder_sent_at?: string | null;
+  confirmation_code: string;
+  notes?: string | null;
+  messages: ReminderMessageLog[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WaitlistEntry {
+  id: string;
+  patient_id?: string | null;
+  patient_name: string;
+  patient_phone: string;
+  patient_email?: string | null;
+  department: string;
+  preferred_clinician?: string | null;
+  preferred_window: string;
+  urgency_score: number;
+  status: string;
+  matched_appointment_id?: string | null;
+  created_at: string;
+}
+
+export interface StaffMember {
+  id: string;
+  full_name: string;
+  staff_role: "physician" | "nurse";
+  department: string;
+  certifications: string[];
+  max_weekly_hours: number;
+  hourly_rate: number;
+  is_active: boolean;
+  assigned_weekly_hours: number;
+}
+
+export interface VolumeForecast {
+  id: string;
+  department: string;
+  forecast_date: string;
+  shift_window: "morning" | "afternoon" | "night";
+  predicted_patients: number;
+  required_physicians: number;
+  required_nurses: number;
+  required_certifications: string[];
+}
+
+export interface StaffShift {
+  id: string;
+  staff_member_id: string;
+  staff_name: string;
+  staff_role: string;
+  staff_certifications: string[];
+  department: string;
+  shift_date: string;
+  shift_window: string;
+  start_time: string;
+  end_time: string;
+  hours: number;
+  status: string;
+  generated_by_rule: boolean;
+  notes?: string | null;
+}
+
+export interface ShiftSwapRequest {
+  id: string;
+  shift_id: string;
+  requesting_staff_id: string;
+  requesting_staff_name: string;
+  target_staff_id?: string | null;
+  target_staff_name: string;
+  department: string;
+  shift_date?: string | null;
+  shift_window: string;
+  reason: string;
+  eligibility_check: Record<string, unknown>;
+  status: string;
+  reviewed_at?: string | null;
+  review_notes?: string | null;
   created_at: string;
 }

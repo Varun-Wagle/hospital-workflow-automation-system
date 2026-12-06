@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   Activity,
+  CalendarClock,
   ClipboardCheck,
   Hospital,
   ShieldCheck,
@@ -29,8 +30,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const navItems = [
     { href: "/", label: "System Hub", icon: Hospital },
-    { href: "/intake", label: "Module 1: Intake Console", icon: ClipboardCheck },
-    { href: "/checkin", label: "Mobile Pre-Check-In", icon: Smartphone },
+    { href: "/intake", label: "Mod 1: Intake", icon: ClipboardCheck },
+    { href: "/checkin", label: "Pre-Check-In", icon: Smartphone },
+    { href: "/scheduling", label: "Mod 2: Scheduling", icon: CalendarClock },
     { href: "/authority", label: "Authority & RBAC", icon: ShieldCheck },
   ];
 
@@ -48,7 +50,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   CareFlow OS
                 </span>
                 <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/20">
-                  Module 1 Active
+                  Modules 1–2 Active
                 </span>
               </div>
               <p className="text-xs text-slate-500">

@@ -14,6 +14,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": False,
         "can_manage_intake": False,
         "can_verify_ocr": False,
+        "can_manage_appointments": False,
+        "can_manage_roster": False,
+        "can_approve_shift_swaps": False,
         "can_manage_policies": False,
     },
     "front_desk": {
@@ -28,6 +31,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": False,
         "can_manage_intake": True,
         "can_verify_ocr": True,
+        "can_manage_appointments": True,
+        "can_manage_roster": False,
+        "can_approve_shift_swaps": False,
         "can_manage_policies": False,
     },
     "billing_specialist": {
@@ -42,6 +48,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": False,
         "can_manage_intake": False,
         "can_verify_ocr": True,
+        "can_manage_appointments": False,
+        "can_manage_roster": False,
+        "can_approve_shift_swaps": False,
         "can_manage_policies": False,
     },
     "nurse": {
@@ -56,6 +65,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": False,
         "can_manage_intake": True,
         "can_verify_ocr": False,
+        "can_manage_appointments": True,
+        "can_manage_roster": False,
+        "can_approve_shift_swaps": False,
         "can_manage_policies": False,
     },
     "physician": {
@@ -70,6 +82,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": True,
         "can_manage_intake": True,
         "can_verify_ocr": True,
+        "can_manage_appointments": True,
+        "can_manage_roster": False,
+        "can_approve_shift_swaps": True,
         "can_manage_policies": False,
     },
     "facility_admin": {
@@ -84,6 +99,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": True,
         "can_manage_intake": True,
         "can_verify_ocr": True,
+        "can_manage_appointments": True,
+        "can_manage_roster": True,
+        "can_approve_shift_swaps": True,
         "can_manage_policies": True,
     },
     "super_admin": {
@@ -98,6 +116,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_audit_logs": True,
         "can_manage_intake": True,
         "can_verify_ocr": True,
+        "can_manage_appointments": True,
+        "can_manage_roster": True,
+        "can_approve_shift_swaps": True,
         "can_manage_policies": True,
     },
 }

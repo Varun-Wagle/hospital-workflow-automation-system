@@ -22,14 +22,15 @@ const ROADMAP_MODULES = [
     title: "Appointment & Staff Scheduling",
     summary: "Two-way SMS/WhatsApp reminders, waitlist backfilling, and rule-based shift rostering.",
     icon: CalendarClock,
-    status: "Planned Next",
+    status: "Live & Active",
+    href: "/scheduling",
   },
   {
     number: "03",
     title: "Revenue Cycle & Insurance Billing",
     summary: "48h eligibility verification, AI ICD-10/CPT coding scrub, and prior auth polling.",
     icon: CreditCard,
-    status: "Upcoming",
+    status: "Planned Next",
   },
   {
     number: "04",
@@ -57,7 +58,7 @@ export default function SystemHubPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
-              Module 1 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
+              Modules 1 &amp; 2 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Hospital Workflow Automation System
@@ -77,7 +78,7 @@ export default function SystemHubPage() {
           </div>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Link
             href="/intake"
             className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-teal-400 hover:shadow-sm"
@@ -86,10 +87,10 @@ export default function SystemHubPage() {
               <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-teal-600 text-white">
                 <ClipboardCheck className="h-5 w-5" />
               </div>
-              <h2 className="text-sm font-bold text-slate-900">Front-Desk Intake &amp; OCR Console</h2>
+              <h2 className="text-sm font-bold text-slate-900">Mod 1: Intake &amp; OCR Console</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Manage pre-check-in invites, scan IDs &amp; insurance cards with RapidOCR, verify EHR
-                sync, and inspect n8n automation logs.
+                Manage pre-check-in invites, scan IDs &amp; insurance cards with RapidOCR, and verify
+                EHR sync.
               </p>
             </div>
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-teal-700 group-hover:translate-x-0.5 transition">
@@ -108,11 +109,30 @@ export default function SystemHubPage() {
               <h2 className="text-sm font-bold text-slate-900">Mobile Patient Pre-Check-In</h2>
               <p className="mt-1 text-xs text-slate-500">
                 Patient-facing mobile intake form for demographics, allergies, medications, and
-                canvas digital consent signatures.
+                canvas signatures.
               </p>
             </div>
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 group-hover:translate-x-0.5 transition">
               Launch Patient Form <ArrowRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+
+          <Link
+            href="/scheduling"
+            className="group flex flex-col justify-between rounded-xl border border-cyan-200 bg-white p-4 transition hover:border-cyan-500 hover:shadow-sm"
+          >
+            <div>
+              <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-600 text-white">
+                <CalendarClock className="h-5 w-5" />
+              </div>
+              <h2 className="text-sm font-bold text-slate-900">Mod 2: Scheduling &amp; Rostering</h2>
+              <p className="mt-1 text-xs text-slate-500">
+                Two-way SMS/WhatsApp reminders, automatic waitlist backfill, dynamic rostering &amp;
+                shift swaps.
+              </p>
+            </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 group-hover:translate-x-0.5 transition">
+              Open Scheduling <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </Link>
 
@@ -126,8 +146,8 @@ export default function SystemHubPage() {
               </div>
               <h2 className="text-sm font-bold text-slate-900">Authority &amp; Visibility Matrix</h2>
               <p className="mt-1 text-xs text-slate-500">
-                Control who can see clinical history, insurance, consents, and audit logs across
-                hospital authority tiers.
+                Control who can see clinical history, insurance, consents, schedules, and audit
+                logs.
               </p>
             </div>
             <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-amber-700 group-hover:translate-x-0.5 transition">
@@ -157,23 +177,44 @@ export default function SystemHubPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {ROADMAP_MODULES.map((mod) => {
             const Icon = mod.icon;
-            return (
+            const isLive = Boolean(mod.href);
+            const cardBody = (
               <div
-                key={mod.number}
-                className="rounded-2xl border border-slate-200 bg-white p-4 opacity-90"
+                className={`rounded-2xl border p-4 h-full transition ${
+                  isLive
+                    ? "border-cyan-200 bg-white hover:border-cyan-400 hover:shadow-sm"
+                    : "border-slate-200 bg-white opacity-90"
+                }`}
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                  <div
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg ${
+                      isLive ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                    <Lock className="h-2.5 w-2.5" />
+                  <span
+                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                      isLive
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    {!isLive && <Lock className="h-2.5 w-2.5" />}
                     Mod {mod.number} &middot; {mod.status}
                   </span>
                 </div>
                 <h3 className="text-sm font-semibold text-slate-800">{mod.title}</h3>
                 <p className="mt-1 text-xs text-slate-500">{mod.summary}</p>
               </div>
+            );
+            return mod.href ? (
+              <Link key={mod.number} href={mod.href} className="block">
+                {cardBody}
+              </Link>
+            ) : (
+              <div key={mod.number}>{cardBody}</div>
             );
           })}
         </div>

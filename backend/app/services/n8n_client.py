@@ -15,9 +15,15 @@ def dispatch_n8n_event(
     intake_session_id: uuid.UUID | None = None,
     patient_id: uuid.UUID | None = None,
     module: str = "patient_intake",
+    target_url_override: str | None = None,
 ) -> WorkflowEvent:
     """Emit an automation event to n8n webhook and persist an audit record in workflow_events."""
-    target_url = settings.N8N_WEBHOOK_URL
+    if target_url_override:
+        target_url = target_url_override
+    elif module == "appointment_scheduling":
+        target_url = settings.N8N_SCHEDULING_WEBHOOK_URL
+    else:
+        target_url = settings.N8N_WEBHOOK_URL
     envelope = {
         "module": module,
         "event_type": event_type,

@@ -1,6 +1,15 @@
 from app.models.auth import RolePolicy, User
 from app.models.intake import IntakeSession, OCRScanRecord, WorkflowEvent
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
+from app.models.scheduling import (
+    Appointment,
+    ReminderMessageLog,
+    ShiftSwapRequest,
+    StaffMember,
+    StaffShift,
+    VolumeForecast,
+    WaitlistEntry,
+)
 
 __all__ = [
     "User",
@@ -12,4 +21,11 @@ __all__ = [
     "IntakeSession",
     "OCRScanRecord",
     "WorkflowEvent",
+    "StaffMember",
+    "Appointment",
+    "WaitlistEntry",
+    "ReminderMessageLog",
+    "VolumeForecast",
+    "StaffShift",
+    "ShiftSwapRequest",
 ]

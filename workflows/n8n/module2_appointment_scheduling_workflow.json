@@ -1,0 +1,170 @@
+{
+  "name": "Module 2 - Appointment Reminders, Waitlist Backfill & Shift Rostering",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "appointment-scheduling",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-scheduling-trigger",
+      "name": "Scheduling Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "hospital-appointment-scheduling"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "scheduling.reminder_sent"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Reminder Sent"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "scheduling.waitlist_backfilled"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Waitlist Backfilled"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "scheduling.shift_swap_requested"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Shift Swap Requested"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-scheduling-event",
+      "name": "Route Scheduling Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'reminder_dispatched', channel: b.data?.channel, message: `Dispatched ${b.data?.channel || 'sms'} reminder to ${b.data?.patient_phone}` } }];"
+      },
+      "id": "code-dispatch-reminder",
+      "name": "Format SMS/WhatsApp Dispatch",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'waitlist_backfill_notified', message: `Backfilled slot ${b.data?.new_confirmation_code} to ${b.data?.patient_name} (urgency ${b.data?.urgency_score}/10).` } }];"
+      },
+      "id": "code-waitlist-backfill",
+      "name": "Notify Backfilled Patient",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'shift_swap_routed', message: `Routed shift swap for ${b.data?.requesting_staff} -> ${b.data?.target_staff} (${b.data?.status}).` } }];"
+      },
+      "id": "code-route-swap",
+      "name": "Route Shift Swap Approval",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/scheduling/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Hospital-Webhook-Secret",
+              "value": "dev-n8n-webhook-secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "http-scheduling-callback",
+      "name": "Callback FastAPI Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, workflow: 'module2_appointment_scheduling', received_at: $now }) }}",
+        "options": {}
+      },
+      "id": "respond-scheduling",
+      "name": "Respond to Backend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Scheduling Webhook Trigger": {
+      "main": [[{ "node": "Route Scheduling Event", "type": "main", "index": 0 }]]
+    },
+    "Route Scheduling Event": {
+      "main": [
+        [{ "node": "Format SMS/WhatsApp Dispatch", "type": "main", "index": 0 }],
+        [{ "node": "Notify Backfilled Patient", "type": "main", "index": 0 }],
+        [{ "node": "Route Shift Swap Approval", "type": "main", "index": 0 }],
+        [{ "node": "Respond to Backend", "type": "main", "index": 0 }]
+      ]
+    },
+    "Format SMS/WhatsApp Dispatch": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Notify Backfilled Patient": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Route Shift Swap Approval": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Callback FastAPI Audit": {
+      "main": [[{ "node": "Respond to Backend", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

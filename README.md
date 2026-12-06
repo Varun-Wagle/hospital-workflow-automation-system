@@ -8,7 +8,10 @@ A modular, full-stack hospital workflow automation platform built with **FastAPI
    - **OCR ID & Insurance Card Scanning**: Real `rapidocr-onnxruntime` extraction pipeline for Photo IDs and Insurance Cards with per-field confidence scoring, inline verification, and direct EHR synchronization.
    - **Role-Based Data Authority (RBAC)**: 7 configurable hospital authority tiers (`patient` L10 -> `super_admin` L100) controlling field-level masking and workflow actions.
    - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module1_patient_intake_workflow.json`](workflows/n8n/module1_patient_intake_workflow.json) with live outbound webhooks and FastAPI callback auditing.
-2. **Module 2: Appointment & Staff Scheduling** *(Planned)*
+2. **Module 2: Appointment & Staff Scheduling** *(Implemented & Active)*
+   - **Automated Patient Reminders & Rescheduling**: Two-way SMS/WhatsApp reminders (`CONFIRM`, `CANCEL`, `RESCHEDULE`) with automatic waitlist backfilling when slots cancel.
+   - **Dynamic Shift Rostering**: Rule-based doctor & nurse shift generator matching predicted patient volume, certifications, and weekly overtime caps, plus automated shift-swap eligibility validation and approval routing.
+   - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module2_appointment_scheduling_workflow.json`](workflows/n8n/module2_appointment_scheduling_workflow.json).
 3. **Module 3: Revenue Cycle & Insurance Billing** *(Planned)*
 4. **Module 4: Clinical Documentation & Triage Support** *(Planned)*
 5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*

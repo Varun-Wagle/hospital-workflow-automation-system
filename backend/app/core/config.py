@@ -25,6 +25,7 @@ class Settings(BaseSettings):
     JWT_EXPIRE_MINUTES: int = 480
 
     N8N_WEBHOOK_URL: str = "http://localhost:5678/webhook/patient-intake"
+    N8N_SCHEDULING_WEBHOOK_URL: str = "http://localhost:5678/webhook/appointment-scheduling"
     N8N_WEBHOOK_SECRET: str = "dev-n8n-webhook-secret"
 
     BACKEND_PORT: int = 8010

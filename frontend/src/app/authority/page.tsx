@@ -15,6 +15,9 @@ const PERMISSION_COLUMNS: { key: keyof RolePolicy; label: string }[] = [
   { key: "can_view_audit_logs", label: "EHR / n8n Audit" },
   { key: "can_manage_intake", label: "Manage Queue" },
   { key: "can_verify_ocr", label: "Verify OCR" },
+  { key: "can_manage_appointments", label: "Appointments" },
+  { key: "can_manage_roster", label: "Shift Roster" },
+  { key: "can_approve_shift_swaps", label: "Approve Swaps" },
 ];
 
 export default function AuthorityMatrixPage() {

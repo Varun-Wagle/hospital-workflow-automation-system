@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta, timezone
 import uuid
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.rbac import ROLE_DEFINITIONS
@@ -9,7 +9,15 @@ from app.core.security import hash_password
 from app.models.auth import RolePolicy, User
 from app.models.intake import IntakeSession
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
+from app.models.scheduling import (
+    Appointment,
+    ReminderMessageLog,
+    StaffMember,
+    VolumeForecast,
+    WaitlistEntry,
+)
 from app.services.ehr_sync import sync_patient_to_ehr
+from app.services.scheduling_engine import generate_dynamic_roster
 
 
 DEMO_USERS = [
@@ -58,8 +66,37 @@ DEMO_USERS = [
 ]
 
 
+def _ensure_role_policy_columns(db: Session) -> None:
+    """Safely add Module 2 RBAC columns when upgrading an existing Module 1 database."""
+    cols = db.execute(
+        text(
+            "SELECT column_name FROM information_schema.columns "
+            "WHERE table_name = 'role_policies'"
+        )
+    ).scalars().all()
+    missing = {
+        "can_manage_appointments",
+        "can_manage_roster",
+        "can_approve_shift_swaps",
+    } - set(cols)
+    if missing:
+        for col in missing:
+            db.execute(
+                text(f"ALTER TABLE role_policies ADD COLUMN IF NOT EXISTS {col} BOOLEAN NOT NULL DEFAULT FALSE")
+            )
+        db.commit()
+        for role_key, definition in ROLE_DEFINITIONS.items():
+            policy = db.get(RolePolicy, role_key)
+            if policy:
+                for col in missing:
+                    setattr(policy, col, definition[col])
+                db.add(policy)
+        db.commit()
+
+
 def ensure_seed_data(db: Session) -> None:
-    """Idempotently seed RBAC policies, demo staff users, and starter intake records."""
+    """Idempotently seed RBAC policies, demo staff users, and starter intake & scheduling records."""
+    _ensure_role_policy_columns(db)
     for role_key, definition in ROLE_DEFINITIONS.items():
         existing_policy = db.get(RolePolicy, role_key)
         if not existing_policy:
@@ -200,5 +237,182 @@ def ensure_seed_data(db: Session) -> None:
                 notes="SMS pre-check-in link queued.",
             )
         )
+
+    # Seed Module 2: Staff, Forecasts, Appointments, Waitlist, and Initial Roster
+    existing_staff = db.scalar(select(StaffMember).limit(1))
+    if not existing_staff:
+        now = datetime.now(timezone.utc)
+        today = now.date()
+
+        staff_seed = [
+            StaffMember(
+                full_name="Dr. Sarah Patel, MD",
+                staff_role="physician",
+                department="Internal Medicine",
+                certifications=["BLS", "ACLS", "Internal Medicine Board"],
+                max_weekly_hours=40,
+                hourly_rate=145.0,
+            ),
+            StaffMember(
+                full_name="Dr. Amir Haddad, MD",
+                staff_role="physician",
+                department="Cardiology",
+                certifications=["BLS", "ACLS", "Cardiology"],
+                max_weekly_hours=40,
+                hourly_rate=165.0,
+            ),
+            StaffMember(
+                full_name="Dr. Marcus Rivera, MD",
+                staff_role="physician",
+                department="Emergency & Urgent Care",
+                certifications=["BLS", "ACLS", "ATLS", "ICU"],
+                max_weekly_hours=48,
+                hourly_rate=155.0,
+            ),
+            StaffMember(
+                full_name="Dr. Hannah Kim, MD",
+                staff_role="physician",
+                department="Emergency & Urgent Care",
+                certifications=["BLS", "ACLS", "ATLS", "ICU"],
+                max_weekly_hours=40,
+                hourly_rate=150.0,
+            ),
+            StaffMember(
+                full_name="Priya Nair, RN",
+                staff_role="nurse",
+                department="Emergency & Urgent Care",
+                certifications=["BLS", "ACLS", "CEN"],
+                max_weekly_hours=36,
+                hourly_rate=58.0,
+            ),
+            StaffMember(
+                full_name="Carlos Mendez, RN",
+                staff_role="nurse",
+                department="Emergency & Urgent Care",
+                certifications=["BLS", "ACLS", "ICU"],
+                max_weekly_hours=40,
+                hourly_rate=60.0,
+            ),
+            StaffMember(
+                full_name="Sophia Jenkins, RN",
+                staff_role="nurse",
+                department="Emergency & Urgent Care",
+                certifications=["BLS", "ACLS", "PALS"],
+                max_weekly_hours=36,
+                hourly_rate=57.0,
+            ),
+            StaffMember(
+                full_name="Elena Rostova, RN",
+                staff_role="nurse",
+                department="Internal Medicine",
+                certifications=["BLS", "RN-BC"],
+                max_weekly_hours=40,
+                hourly_rate=55.0,
+            ),
+        ]
+        db.add_all(staff_seed)
+        db.flush()
+
+        # Forecast for Emergency & Urgent Care
+        for offset in range(3):
+            f_date = today + timedelta(days=offset)
+            db.add(
+                VolumeForecast(
+                    department="Emergency & Urgent Care",
+                    forecast_date=f_date,
+                    shift_window="morning",
+                    predicted_patients=22,
+                    required_physicians=1,
+                    required_nurses=2,
+                    required_certifications=["BLS", "ACLS"],
+                )
+            )
+            db.add(
+                VolumeForecast(
+                    department="Emergency & Urgent Care",
+                    forecast_date=f_date,
+                    shift_window="afternoon",
+                    predicted_patients=16,
+                    required_physicians=1,
+                    required_nurses=1,
+                    required_certifications=["BLS", "ACLS"],
+                )
+            )
+
+        # Starter Appointments & Waitlist
+        appt1_start = (now + timedelta(days=1)).replace(hour=9, minute=30, second=0, microsecond=0)
+        appt1 = Appointment(
+            patient_name="Jordan Taylor",
+            patient_phone="+1-555-0148",
+            patient_email="jordan.taylor@example.com",
+            department="Internal Medicine",
+            clinician_id=staff_seed[0].id,
+            clinician_name="Dr. Sarah Patel, MD",
+            visit_type="Follow-up Consultation",
+            scheduled_start=appt1_start,
+            scheduled_end=appt1_start + timedelta(minutes=30),
+            status="reminded",
+            reminder_channel="whatsapp",
+            reminder_sent_at=now - timedelta(minutes=45),
+            confirmation_code="APT-9012A",
+            notes="24h automated reminder sent via WhatsApp.",
+        )
+        appt2_start = (now + timedelta(days=1)).replace(hour=11, minute=0, second=0, microsecond=0)
+        appt2 = Appointment(
+            patient_name="Liam O'Connor",
+            patient_phone="+1-555-0174",
+            patient_email="liam.oconnor@example.com",
+            department="Cardiology",
+            clinician_id=staff_seed[1].id,
+            clinician_name="Dr. Amir Haddad, MD",
+            visit_type="Echocardiogram Review",
+            scheduled_start=appt2_start,
+            scheduled_end=appt2_start + timedelta(minutes=45),
+            status="scheduled",
+            reminder_channel="sms",
+            confirmation_code="APT-7741C",
+        )
+        db.add_all([appt1, appt2])
+        db.flush()
+
+        db.add(
+            ReminderMessageLog(
+                appointment_id=appt1.id,
+                direction="outbound",
+                channel="whatsapp",
+                sender_or_recipient=appt1.patient_phone,
+                message_body=(
+                    f"[CareFlow Reminder] Hi {appt1.patient_name}, your Internal Medicine visit "
+                    f"with Dr. Sarah Patel, MD is tomorrow at 09:30 AM (Ref APT-9012A). "
+                    f"Reply CONFIRM, CANCEL, or RESCHEDULE."
+                ),
+            )
+        )
+
+        db.add_all(
+            [
+                WaitlistEntry(
+                    patient_name="Maya Lin",
+                    patient_phone="+1-555-0192",
+                    patient_email="maya.lin@example.com",
+                    department="Internal Medicine",
+                    preferred_clinician="Dr. Sarah Patel",
+                    preferred_window="morning",
+                    urgency_score=9,
+                    status="waiting",
+                ),
+                WaitlistEntry(
+                    patient_name="Noah Sterling",
+                    patient_phone="+1-555-0165",
+                    patient_email="noah.sterling@example.com",
+                    department="Cardiology",
+                    preferred_window="any",
+                    urgency_score=8,
+                    status="waiting",
+                ),
+            ]
+        )
+        db.flush()
+        generate_dynamic_roster(db, "Emergency & Urgent Care", today, days=2)
 
     db.commit()
