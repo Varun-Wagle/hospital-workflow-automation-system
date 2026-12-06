@@ -21,7 +21,6 @@ A modular, full-stack hospital workflow automation platform built with **FastAPI
    - **Ambient Clinical Scribing**: Speech-to-text consultation dictation (browser Web Speech API + transcript synthesis) drafting structured SOAP notes and patient discharge summaries for physician review and sign-off.
    - **Lab & Diagnostic Routing**: Flags critical lab values for immediate physician acknowledgment and auto-routes normal results directly to the patient portal with plain-language explanations.
    - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module4_clinical_triage_workflow.json`](workflows/n8n/module4_clinical_triage_workflow.json).
-5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*
 5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Implemented & Active)*
    - **Automated Inventory Replenishment**: Barcode/RFID stock scanning that triggers Purchase Orders automatically when stock hits par levels.
    - **Discharge-to-Housekeeping Triggers**: Discharging a bed automatically creates an Environmental Services (EVS) sanitization task and updates live bed availability.
