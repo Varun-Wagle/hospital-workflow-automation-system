@@ -19,6 +19,9 @@ build/
 .env
 .env.local
 backend/uploads/
+showcase/.venv/
+showcase/_video_tmp/
+showcase/*.webm
 *.log
 
 # OS / IDE
