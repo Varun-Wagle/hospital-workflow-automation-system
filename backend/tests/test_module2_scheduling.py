@@ -98,7 +98,29 @@ def test_dynamic_rostering_and_shift_swap_approval():
         assert im_shifts.status_code == 200
         assert any(s["shift_date"] == target_date for s in im_shifts.json())
 
-        # 2. List Emergency & Urgent Care shifts & nurses to test shift swap + RBAC
+        # 2. Ensure a low-volume future week forecast + roster in Emergency & Urgent Care so repeat runs always have free swap candidates
+        future_week_date = (date.today() + timedelta(days=21)).isoformat()
+        client.post(
+            "/api/v1/scheduling/forecasts",
+            json={
+                "department": "Emergency & Urgent Care",
+                "forecast_date": future_week_date,
+                "shift_window": "morning",
+                "predicted_patients": 6,
+                "required_certifications": ["BLS"],
+            },
+            headers=admin_headers,
+        )
+        client.post(
+            "/api/v1/scheduling/roster/generate",
+            json={
+                "department": "Emergency & Urgent Care",
+                "start_date": future_week_date,
+                "days": 1,
+            },
+            headers=admin_headers,
+        )
+
         shifts_resp = client.get(
             "/api/v1/scheduling/shifts?department=Emergency%20%26%20Urgent%20Care",
             headers=admin_headers,
@@ -106,7 +128,7 @@ def test_dynamic_rostering_and_shift_swap_approval():
         assert shifts_resp.status_code == 200
         all_shifts = shifts_resp.json()
         staff_resp = client.get(
-            "/api/v1/scheduling/staff?department=Emergency%20%26%20Urgent%20Care",
+            f"/api/v1/scheduling/staff?department=Emergency%20%26%20Urgent%20Care&reference_date={future_week_date}",
             headers=admin_headers,
         )
         all_nurses = [st for st in staff_resp.json() if st["staff_role"] == "nurse"]
@@ -114,7 +136,11 @@ def test_dynamic_rostering_and_shift_swap_approval():
         nurse_shift = None
         other_nurse = None
         for s in all_shifts:
-            if s["staff_role"] == "nurse" and s["status"] == "scheduled":
+            if (
+                s["shift_date"] >= future_week_date
+                and s["staff_role"] == "nurse"
+                and s["status"] in {"scheduled", "swapped"}
+            ):
                 busy_ids = {
                     sh["staff_member_id"]
                     for sh in all_shifts
