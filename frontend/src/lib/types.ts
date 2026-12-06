@@ -29,6 +29,9 @@ export interface RolePolicy {
   can_view_clinical_notes: boolean;
   can_sign_clinical_notes: boolean;
   can_manage_lab_routing: boolean;
+  can_manage_inventory: boolean;
+  can_manage_bed_discharge: boolean;
+  can_manage_facility_compliance: boolean;
   can_manage_policies: boolean;
   updated_at: string;
 }
@@ -432,6 +435,84 @@ export interface LabResult {
   created_at: string;
 }
 
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  barcode_rfid: string;
+  name: string;
+  category: string;
+  location: string;
+  unit: string;
+  quantity_on_hand: number;
+  par_level: number;
+  target_max_level: number;
+  unit_cost: number;
+  preferred_vendor: string;
+  last_scanned_at?: string | null;
+  updated_at: string;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  po_number: string;
+  inventory_item_id: string;
+  sku: string;
+  item_name: string;
+  vendor_name: string;
+  order_quantity: number;
+  estimated_cost: number;
+  trigger_source: string;
+  status: string;
+  created_at: string;
+  received_at?: string | null;
+}
+
+export interface HospitalBed {
+  id: string;
+  bed_code: string;
+  ward: string;
+  bed_type: string;
+  status: "occupied" | "cleaning_pending" | "cleaning_in_progress" | "available";
+  current_patient_name?: string | null;
+  current_patient_mrn?: string | null;
+  admitted_at?: string | null;
+  last_discharged_at?: string | null;
+  updated_at: string;
+}
+
+export interface HousekeepingTask {
+  id: string;
+  task_number: string;
+  bed_id: string;
+  bed_code: string;
+  ward: string;
+  discharged_patient_name?: string | null;
+  triggered_by_name: string;
+  assigned_team: string;
+  priority: string;
+  status: string;
+  notes?: string | null;
+  triggered_at: string;
+  completed_at?: string | null;
+}
+
+export interface UtilityComplianceLog {
+  id: string;
+  log_number: string;
+  category: "vaccine_cold_chain" | "medical_gas" | "wastewater_effluent";
+  sensor_id: string;
+  location: string;
+  parameter_name: string;
+  measured_value: number;
+  unit: string;
+  safe_min: number;
+  safe_max: number;
+  status: "compliant" | "excursion";
+  recorded_by_mode: string;
+  corrective_action?: string | null;
+  recorded_at: string;
+}
+
 export interface PriorAuthorization {
   id: string;
   auth_reference: string;
@@ -504,4 +585,82 @@ export interface LabResult {
   clinical_action_note?: string | null;
   collected_at: string;
   created_at: string;
+}
+
+export interface InventoryItem {
+  id: string;
+  sku: string;
+  barcode_rfid: string;
+  name: string;
+  category: string;
+  location: string;
+  unit: string;
+  quantity_on_hand: number;
+  par_level: number;
+  target_max_level: number;
+  unit_cost: number;
+  preferred_vendor: string;
+  last_scanned_at?: string | null;
+  updated_at: string;
+}
+
+export interface PurchaseOrder {
+  id: string;
+  po_number: string;
+  inventory_item_id: string;
+  sku: string;
+  item_name: string;
+  vendor_name: string;
+  order_quantity: number;
+  estimated_cost: number;
+  trigger_source: string;
+  status: string;
+  created_at: string;
+  received_at?: string | null;
+}
+
+export interface HospitalBed {
+  id: string;
+  bed_code: string;
+  ward: string;
+  bed_type: string;
+  status: "occupied" | "cleaning_pending" | "cleaning_in_progress" | "available";
+  current_patient_name?: string | null;
+  current_patient_mrn?: string | null;
+  admitted_at?: string | null;
+  last_discharged_at?: string | null;
+  updated_at: string;
+}
+
+export interface HousekeepingTask {
+  id: string;
+  task_number: string;
+  bed_id: string;
+  bed_code: string;
+  ward: string;
+  discharged_patient_name?: string | null;
+  triggered_by_name: string;
+  assigned_team: string;
+  priority: string;
+  status: string;
+  notes?: string | null;
+  triggered_at: string;
+  completed_at?: string | null;
+}
+
+export interface UtilityComplianceLog {
+  id: string;
+  log_number: string;
+  category: "vaccine_cold_chain" | "medical_gas" | "wastewater_effluent";
+  sensor_id: string;
+  location: string;
+  parameter_name: string;
+  measured_value: number;
+  unit: string;
+  safe_min: number;
+  safe_max: number;
+  status: "compliant" | "excursion";
+  recorded_by_mode: string;
+  corrective_action?: string | null;
+  recorded_at: string;
 }

@@ -10,6 +10,10 @@ from app.models.auth import RolePolicy, User
 from app.models.billing import EligibilityVerification, MedicalClaim, PriorAuthorization
 from app.models.clinical import ClinicalNote, LabResult
 from app.models.intake import IntakeSession
+from app.models.operations import (
+    HospitalBed,
+    InventoryItem,
+)
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
 from app.models.scheduling import (
     Appointment,
@@ -21,6 +25,7 @@ from app.models.scheduling import (
 from app.services.billing_engine import scrub_medical_claim, verify_insurance_eligibility
 from app.services.clinical_engine import evaluate_and_route_lab, synthesize_soap_and_discharge
 from app.services.ehr_sync import sync_patient_to_ehr
+from app.services.operations_engine import log_utility_compliance
 from app.services.scheduling_engine import generate_dynamic_roster
 
 
@@ -88,6 +93,9 @@ def _ensure_role_policy_columns(db: Session) -> None:
         "can_view_clinical_notes",
         "can_sign_clinical_notes",
         "can_manage_lab_routing",
+        "can_manage_inventory",
+        "can_manage_bed_discharge",
+        "can_manage_facility_compliance",
     } - set(cols)
     if missing:
         for col in missing:
@@ -596,6 +604,146 @@ def ensure_seed_data(db: Session) -> None:
                 critical_acknowledged=False,
                 collected_at=now - timedelta(minutes=15),
             )
+        )
+
+    # Seed Module 5: Supply Chain Inventory, Hospital Beds & Utility Compliance
+    existing_inv = db.scalar(select(InventoryItem).limit(1))
+    if not existing_inv:
+        now = datetime.now(timezone.utc)
+        db.add_all(
+            [
+                InventoryItem(
+                    sku="SKU-GLV-M",
+                    barcode_rfid="RFID-8801-GLV",
+                    name="Nitrile Exam Gloves (Medium, 100/box)",
+                    category="ppe",
+                    location="Central Supply & ER",
+                    unit="box",
+                    quantity_on_hand=26,
+                    par_level=20,
+                    target_max_level=80,
+                    unit_cost=14.5,
+                    preferred_vendor="MedLine Direct",
+                    last_scanned_at=now - timedelta(hours=3),
+                ),
+                InventoryItem(
+                    sku="SKU-IV-NS1L",
+                    barcode_rfid="RFID-8802-IVB",
+                    name="0.9% Sodium Chloride IV Bag 1000mL",
+                    category="iv_therapy",
+                    location="Pharmacy & ICU",
+                    unit="bag",
+                    quantity_on_hand=45,
+                    par_level=30,
+                    target_max_level=120,
+                    unit_cost=4.25,
+                    preferred_vendor="Baxter Healthcare",
+                    last_scanned_at=now - timedelta(hours=2),
+                ),
+                InventoryItem(
+                    sku="SKU-SYR-3ML",
+                    barcode_rfid="RFID-8803-SYR",
+                    name="Sterile 3mL Luer-Lock Syringes (100/box)",
+                    category="consumables",
+                    location="Outpatient Clinic Supply",
+                    unit="box",
+                    quantity_on_hand=18,
+                    par_level=15,
+                    target_max_level=60,
+                    unit_cost=19.0,
+                    preferred_vendor="BD Medical Supply",
+                    last_scanned_at=now - timedelta(hours=4),
+                ),
+                InventoryItem(
+                    sku="SKU-VAC-INS",
+                    barcode_rfid="RFID-8804-PHM",
+                    name="Insulin Glargine 100U/mL Vials",
+                    category="pharmacy",
+                    location="Cold-Chain Pharmacy Vault",
+                    unit="vial",
+                    quantity_on_hand=14,
+                    par_level=10,
+                    target_max_level=40,
+                    unit_cost=68.0,
+                    preferred_vendor="McKesson Pharma",
+                    last_scanned_at=now - timedelta(hours=1),
+                ),
+            ]
+        )
+
+        db.add_all(
+            [
+                HospitalBed(
+                    bed_code="ICU-101",
+                    ward="Intensive Care Unit",
+                    bed_type="ICU",
+                    status="occupied",
+                    current_patient_name="Liam O'Connor",
+                    current_patient_mrn="MRN-2026-1044",
+                    admitted_at=now - timedelta(days=2),
+                ),
+                HospitalBed(
+                    bed_code="ICU-102",
+                    ward="Intensive Care Unit",
+                    bed_type="ICU",
+                    status="available",
+                ),
+                HospitalBed(
+                    bed_code="MED-201",
+                    ward="Medical-Surgical East",
+                    bed_type="Med-Surg",
+                    status="occupied",
+                    current_patient_name="Jordan Taylor",
+                    current_patient_mrn="MRN-2026-1001",
+                    admitted_at=now - timedelta(days=1),
+                ),
+                HospitalBed(
+                    bed_code="MED-202",
+                    ward="Medical-Surgical East",
+                    bed_type="Med-Surg",
+                    status="available",
+                ),
+                HospitalBed(
+                    bed_code="ER-04",
+                    ward="Emergency Department",
+                    bed_type="Emergency",
+                    status="occupied",
+                    current_patient_name="Aria Montgomery",
+                    current_patient_mrn="MRN-2026-1088",
+                    admitted_at=now - timedelta(hours=5),
+                ),
+            ]
+        )
+
+        log_utility_compliance(
+            db,
+            category="vaccine_cold_chain",
+            sensor_id="TEMP-FRIDGE-A1",
+            location="Main Pharmacy Cold-Chain Vault",
+            parameter_name="Vaccine Refrigerator Temperature",
+            measured_value=4.1,
+            unit="°C",
+            recorded_by_mode="automated_sensor",
+        )
+        log_utility_compliance(
+            db,
+            category="medical_gas",
+            sensor_id="GAS-O2-MANIFOLD",
+            location="Central Oxygen Bulk Manifold",
+            parameter_name="Medical Oxygen Line Pressure",
+            measured_value=52.4,
+            unit="PSI",
+            recorded_by_mode="automated_sensor",
+        )
+        log_utility_compliance(
+            db,
+            category="wastewater_effluent",
+            sensor_id="EFF-PH-OUTLET",
+            location="Facility Effluent Neutralization Tank",
+            parameter_name="Wastewater Effluent pH",
+            measured_value=7.2,
+            unit="pH",
+            recorded_by_mode="automated_sensor",
         )
 
     db.commit()

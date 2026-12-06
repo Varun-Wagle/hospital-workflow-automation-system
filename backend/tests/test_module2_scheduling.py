@@ -104,24 +104,36 @@ def test_dynamic_rostering_and_shift_swap_approval():
             headers=admin_headers,
         )
         assert shifts_resp.status_code == 200
-        nurse_shift = next(
-            (s for s in shifts_resp.json() if s["staff_role"] == "nurse" and s["status"] == "scheduled"),
-            None,
-        )
-        assert nurse_shift is not None
-
+        all_shifts = shifts_resp.json()
         staff_resp = client.get(
             "/api/v1/scheduling/staff?department=Emergency%20%26%20Urgent%20Care",
             headers=admin_headers,
         )
-        other_nurse = next(
-            (
-                st
-                for st in staff_resp.json()
-                if st["staff_role"] == "nurse" and st["id"] != nurse_shift["staff_member_id"]
-            ),
-            None,
-        )
+        all_nurses = [st for st in staff_resp.json() if st["staff_role"] == "nurse"]
+
+        nurse_shift = None
+        other_nurse = None
+        for s in all_shifts:
+            if s["staff_role"] == "nurse" and s["status"] == "scheduled":
+                busy_ids = {
+                    sh["staff_member_id"]
+                    for sh in all_shifts
+                    if sh["shift_date"] == s["shift_date"] and sh["shift_window"] == s["shift_window"]
+                }
+                cand = next(
+                    (
+                        n
+                        for n in all_nurses
+                        if n["id"] not in busy_ids
+                        and (n["assigned_weekly_hours"] + s["hours"]) <= n["max_weekly_hours"]
+                    ),
+                    None,
+                )
+                if cand:
+                    nurse_shift = s
+                    other_nurse = cand
+                    break
+        assert nurse_shift is not None
         assert other_nurse is not None
 
         # 3. Request swap as nurse

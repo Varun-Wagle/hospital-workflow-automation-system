@@ -26,6 +26,8 @@ def dispatch_n8n_event(
         target_url = settings.N8N_BILLING_WEBHOOK_URL
     elif module == "clinical_triage":
         target_url = settings.N8N_CLINICAL_WEBHOOK_URL
+    elif module == "facility_operations":
+        target_url = settings.N8N_OPERATIONS_WEBHOOK_URL
     else:
         target_url = settings.N8N_WEBHOOK_URL
     envelope = {

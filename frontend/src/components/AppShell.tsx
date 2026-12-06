@@ -9,6 +9,7 @@ import {
   ClipboardCheck,
   CreditCard,
   Hospital,
+  Package,
   ShieldCheck,
   Smartphone,
   Stethoscope,
@@ -37,6 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/scheduling", label: "Mod 2: Scheduling", icon: CalendarClock },
     { href: "/billing", label: "Mod 3: Billing", icon: CreditCard },
     { href: "/clinical", label: "Mod 4: Clinical", icon: Stethoscope },
+    { href: "/operations", label: "Mod 5: Ops", icon: Package },
     { href: "/authority", label: "Authority & RBAC", icon: ShieldCheck },
   ];
 
@@ -54,7 +56,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   CareFlow OS
                 </span>
                 <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-600/20">
-                  Modules 1–4 Active
+                  Modules 1–5 Active
                 </span>
               </div>
               <p className="text-xs text-slate-500">

@@ -4,17 +4,22 @@ import type {
   ClinicalNote,
   CPTCodeItem,
   EligibilityVerification,
+  HospitalBed,
+  HousekeepingTask,
   ICD10CodeItem,
   IntakeSessionDetail,
   IntakeSessionSummary,
+  InventoryItem,
   LabResult,
   MedicalClaim,
   OCRScanRecord,
   PriorAuthorization,
+  PurchaseOrder,
   RolePolicy,
   ShiftSwapRequest,
   StaffMember,
   StaffShift,
+  UtilityComplianceLog,
   VolumeForecast,
   WaitlistEntry,
   WorkflowEvent,
@@ -504,5 +509,92 @@ export const api = {
 
   async listClinicalEvents(limit = 30): Promise<WorkflowEvent[]> {
     return apiFetch<WorkflowEvent[]>(`/api/v1/clinical/workflow-events?limit=${limit}`);
+  },
+
+  // Module 5: Supply Chain, Pharmacy & Facility Operations
+  async listInventory(): Promise<InventoryItem[]> {
+    return apiFetch<InventoryItem[]>("/api/v1/operations/inventory");
+  },
+
+  async scanInventory(payload: {
+    barcode_or_sku: string;
+    quantity_change: number;
+  }): Promise<{
+    item: InventoryItem;
+    below_par: boolean;
+    purchase_order_triggered?: PurchaseOrder | null;
+  }> {
+    return apiFetch("/api/v1/operations/inventory/scan", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listPurchaseOrders(): Promise<PurchaseOrder[]> {
+    return apiFetch<PurchaseOrder[]>("/api/v1/operations/purchase-orders");
+  },
+
+  async receivePurchaseOrder(poId: string): Promise<PurchaseOrder> {
+    return apiFetch<PurchaseOrder>(`/api/v1/operations/purchase-orders/${poId}/receive`, {
+      method: "POST",
+    });
+  },
+
+  async listBeds(): Promise<HospitalBed[]> {
+    return apiFetch<HospitalBed[]>("/api/v1/operations/beds");
+  },
+
+  async admitToBed(
+    bedId: string,
+    payload: { patient_name: string; patient_mrn?: string }
+  ): Promise<HospitalBed> {
+    return apiFetch<HospitalBed>(`/api/v1/operations/beds/${bedId}/admit`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async dischargeBed(
+    bedId: string,
+    payload: { priority?: "standard" | "stat_isolation"; notes?: string }
+  ): Promise<{ bed: HospitalBed; housekeeping_task: HousekeepingTask }> {
+    return apiFetch(`/api/v1/operations/beds/${bedId}/discharge`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listHousekeepingTasks(): Promise<HousekeepingTask[]> {
+    return apiFetch<HousekeepingTask[]>("/api/v1/operations/housekeeping");
+  },
+
+  async completeHousekeepingTask(
+    taskId: string
+  ): Promise<{ bed: HospitalBed; housekeeping_task: HousekeepingTask }> {
+    return apiFetch(`/api/v1/operations/housekeeping/${taskId}/complete`, {
+      method: "POST",
+    });
+  },
+
+  async listComplianceLogs(): Promise<UtilityComplianceLog[]> {
+    return apiFetch<UtilityComplianceLog[]>("/api/v1/operations/compliance");
+  },
+
+  async logUtilityTelemetry(payload: {
+    category: "vaccine_cold_chain" | "medical_gas" | "wastewater_effluent";
+    sensor_id: string;
+    location: string;
+    parameter_name: string;
+    measured_value: number;
+    unit: string;
+  }): Promise<UtilityComplianceLog> {
+    return apiFetch<UtilityComplianceLog>("/api/v1/operations/compliance/telemetry", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listOperationsEvents(limit = 30): Promise<WorkflowEvent[]> {
+    return apiFetch<WorkflowEvent[]>(`/api/v1/operations/workflow-events?limit=${limit}`);
   },
 };

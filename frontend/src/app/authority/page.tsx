@@ -24,6 +24,9 @@ const PERMISSION_COLUMNS: { key: keyof RolePolicy; label: string }[] = [
   { key: "can_view_clinical_notes", label: "Clinical Notes" },
   { key: "can_sign_clinical_notes", label: "Sign SOAP" },
   { key: "can_manage_lab_routing", label: "Lab Routing" },
+  { key: "can_manage_inventory", label: "Inventory" },
+  { key: "can_manage_bed_discharge", label: "Bed Discharge" },
+  { key: "can_manage_facility_compliance", label: "Compliance" },
 ];
 
 export default function AuthorityMatrixPage() {

@@ -23,6 +23,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": True,
         "can_sign_clinical_notes": False,
         "can_manage_lab_routing": False,
+        "can_manage_inventory": False,
+        "can_manage_bed_discharge": False,
+        "can_manage_facility_compliance": False,
         "can_manage_policies": False,
     },
     "front_desk": {
@@ -46,6 +49,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": False,
         "can_sign_clinical_notes": False,
         "can_manage_lab_routing": False,
+        "can_manage_inventory": False,
+        "can_manage_bed_discharge": False,
+        "can_manage_facility_compliance": False,
         "can_manage_policies": False,
     },
     "billing_specialist": {
@@ -69,6 +75,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": False,
         "can_sign_clinical_notes": False,
         "can_manage_lab_routing": False,
+        "can_manage_inventory": False,
+        "can_manage_bed_discharge": False,
+        "can_manage_facility_compliance": False,
         "can_manage_policies": False,
     },
     "nurse": {
@@ -92,6 +101,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": True,
         "can_sign_clinical_notes": False,
         "can_manage_lab_routing": True,
+        "can_manage_inventory": True,
+        "can_manage_bed_discharge": True,
+        "can_manage_facility_compliance": False,
         "can_manage_policies": False,
     },
     "physician": {
@@ -115,6 +127,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": True,
         "can_sign_clinical_notes": True,
         "can_manage_lab_routing": True,
+        "can_manage_inventory": False,
+        "can_manage_bed_discharge": True,
+        "can_manage_facility_compliance": False,
         "can_manage_policies": False,
     },
     "facility_admin": {
@@ -138,6 +153,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": False,
         "can_sign_clinical_notes": False,
         "can_manage_lab_routing": False,
+        "can_manage_inventory": True,
+        "can_manage_bed_discharge": True,
+        "can_manage_facility_compliance": True,
         "can_manage_policies": True,
     },
     "super_admin": {
@@ -161,6 +179,9 @@ ROLE_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "can_view_clinical_notes": True,
         "can_sign_clinical_notes": True,
         "can_manage_lab_routing": True,
+        "can_manage_inventory": True,
+        "can_manage_bed_discharge": True,
+        "can_manage_facility_compliance": True,
         "can_manage_policies": True,
     },
 }

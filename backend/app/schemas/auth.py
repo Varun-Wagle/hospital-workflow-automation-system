@@ -38,6 +38,9 @@ class RolePolicyOut(BaseModel):
     can_view_clinical_notes: bool
     can_sign_clinical_notes: bool
     can_manage_lab_routing: bool
+    can_manage_inventory: bool
+    can_manage_bed_discharge: bool
+    can_manage_facility_compliance: bool
     can_manage_policies: bool
     updated_at: datetime
 
@@ -60,6 +63,9 @@ class RolePolicyUpdate(BaseModel):
     can_view_clinical_notes: Optional[bool] = None
     can_sign_clinical_notes: Optional[bool] = None
     can_manage_lab_routing: Optional[bool] = None
+    can_manage_inventory: Optional[bool] = None
+    can_manage_bed_discharge: Optional[bool] = None
+    can_manage_facility_compliance: Optional[bool] = None
     can_manage_policies: Optional[bool] = None
 
 

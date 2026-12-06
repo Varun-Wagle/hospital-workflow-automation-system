@@ -1,0 +1,170 @@
+{
+  "name": "Module 5 - Supply Chain, Discharge-to-Housekeeping & Compliance Monitoring",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "facility-operations",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-operations-trigger",
+      "name": "Facility Operations Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "hospital-facility-operations"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "operations.po_auto_triggered"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "PO Auto-Triggered"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "operations.discharge_housekeeping_triggered"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Discharge -> EVS"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "operations.compliance_excursion"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Compliance Excursion"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-operations-event",
+      "name": "Route Operations Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'vendor_po_dispatched', message: `Sent ${b.data?.po_number} to ${b.data?.vendor_name} for ${b.data?.order_quantity}x ${b.data?.item_name} ($${b.data?.estimated_cost}).` } }];"
+      },
+      "id": "code-send-po",
+      "name": "Dispatch Vendor Purchase Order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'evs_team_paged', message: `Discharged ${b.data?.discharged_patient || 'patient'} from ${b.data?.bed_code}; EVS task ${b.data?.task_number} dispatched (${b.data?.priority}).` } }];"
+      },
+      "id": "code-evs-alert",
+      "name": "Alert Environmental Services",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'regulatory_excursion_escalated', message: `EXCURSION: ${b.data?.parameter_name} = ${b.data?.measured_value} ${b.data?.unit} on sensor ${b.data?.sensor_id}.` } }];"
+      },
+      "id": "code-compliance-alert",
+      "name": "Escalate Compliance Excursion",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/operations/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Hospital-Webhook-Secret",
+              "value": "dev-n8n-webhook-secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "http-operations-callback",
+      "name": "Callback FastAPI Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, workflow: 'module5_facility_operations', received_at: $now }) }}",
+        "options": {}
+      },
+      "id": "respond-operations",
+      "name": "Respond to Backend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Facility Operations Webhook Trigger": {
+      "main": [[{ "node": "Route Operations Event", "type": "main", "index": 0 }]]
+    },
+    "Route Operations Event": {
+      "main": [
+        [{ "node": "Dispatch Vendor Purchase Order", "type": "main", "index": 0 }],
+        [{ "node": "Alert Environmental Services", "type": "main", "index": 0 }],
+        [{ "node": "Escalate Compliance Excursion", "type": "main", "index": 0 }],
+        [{ "node": "Respond to Backend", "type": "main", "index": 0 }]
+      ]
+    },
+    "Dispatch Vendor Purchase Order": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Alert Environmental Services": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Escalate Compliance Excursion": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Callback FastAPI Audit": {
+      "main": [[{ "node": "Respond to Backend", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

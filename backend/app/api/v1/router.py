@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, billing, clinical, intake, patients, scheduling
+from app.api.v1 import auth, billing, clinical, intake, operations, patients, scheduling
 
 
 api_router = APIRouter()
@@ -10,3 +10,4 @@ api_router.include_router(intake.router)
 api_router.include_router(scheduling.router)
 api_router.include_router(billing.router)
 api_router.include_router(clinical.router)
+api_router.include_router(operations.router)

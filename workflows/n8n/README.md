@@ -8,6 +8,7 @@
    - **Module 2**: `module2_appointment_scheduling_workflow.json` -> Webhook `http://localhost:5678/webhook/appointment-scheduling`
    - **Module 3**: `module3_revenue_cycle_workflow.json` -> Webhook `http://localhost:5678/webhook/revenue-cycle`
    - **Module 4**: `module4_clinical_triage_workflow.json` -> Webhook `http://localhost:5678/webhook/clinical-triage`
+   - **Module 5**: `module5_facility_operations_workflow.json` -> Webhook `http://localhost:5678/webhook/facility-operations`
 4. Toggle each imported workflow **Active** / **Published**.
 
 ## Event Types Emitted by FastAPI
@@ -22,3 +23,6 @@
 
 ### Module 4 (`clinical_triage`)
 - `clinical.soap_drafted`, `clinical.note_signed`, `clinical.critical_lab_alert`, `clinical.abnormal_lab_flagged`, `clinical.normal_lab_routed`, `clinical.lab_acknowledged`
+
+### Module 5 (`facility_operations`)
+- `operations.po_auto_triggered`, `operations.po_received`, `operations.discharge_housekeeping_triggered`, `operations.bed_ready`, `operations.compliance_logged`, `operations.compliance_excursion`
