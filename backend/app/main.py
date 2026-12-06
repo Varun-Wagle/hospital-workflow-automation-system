@@ -23,8 +23,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="1.5.0",
-    description="Modular Hospital Workflow Automation System - Modules 1 to 5",
+    version="2.0.0",
+    description="Modular Hospital Workflow Automation System - Modules 1 to 5 + Live Operations Dashboard",
     lifespan=lifespan,
 )
 

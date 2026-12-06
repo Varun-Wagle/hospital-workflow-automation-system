@@ -27,7 +27,8 @@ A modular, full-stack hospital workflow automation platform built with **FastAPI
    - **Discharge-to-Housekeeping Triggers**: Discharging a bed automatically creates an Environmental Services (EVS) sanitization task and updates live bed availability.
    - **Utility & Compliance Monitoring**: Automated cold-chain vaccine temperature, medical gas pressure, and wastewater effluent telemetry logging with regulatory excursion alerts.
    - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module5_facility_operations_workflow.json`](workflows/n8n/module5_facility_operations_workflow.json).
-6. **Unified Live Operations Dashboard** *(Next)*
+6. **Unified Live Operations Dashboard** *(Implemented & Active at `/dashboard`)*
+   - Auto-refreshing (5s) hospital command center consolidating real-time metrics, priority cross-module alerts, bed capacity bars, and n8n automation telemetry—dynamically scoped by each role's RBAC authority policy.
 
 ---
 

@@ -513,6 +513,45 @@ export interface UtilityComplianceLog {
   recorded_at: string;
 }
 
+export interface DashboardAlert {
+  id: string;
+  severity: "critical" | "warning" | "info";
+  module: string;
+  title: string;
+  href: string;
+}
+
+export interface LiveDashboardSnapshot {
+  generated_at: string;
+  viewer: {
+    full_name: string;
+    role: string;
+    display_name: string;
+    authority_level: number;
+  };
+  alerts: DashboardAlert[];
+  modules: {
+    intake: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    scheduling: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    billing: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    clinical: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    operations: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+  };
+  n8n_telemetry: {
+    authorized: boolean;
+    required_permission?: string;
+    total_events?: number;
+    dispatched_or_callback?: number;
+    recent_events?: {
+      id: string;
+      module: string;
+      event_type: string;
+      delivery_status: string;
+      created_at: string;
+    }[];
+  };
+}
+
 export interface PriorAuthorization {
   id: string;
   auth_reference: string;
@@ -663,4 +702,43 @@ export interface UtilityComplianceLog {
   recorded_by_mode: string;
   corrective_action?: string | null;
   recorded_at: string;
+}
+
+export interface DashboardAlert {
+  id: string;
+  severity: "critical" | "warning" | "info";
+  module: string;
+  title: string;
+  href: string;
+}
+
+export interface LiveDashboardSnapshot {
+  generated_at: string;
+  viewer: {
+    full_name: string;
+    role: string;
+    display_name: string;
+    authority_level: number;
+  };
+  alerts: DashboardAlert[];
+  modules: {
+    intake: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    scheduling: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    billing: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    clinical: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+    operations: Record<string, unknown> & { authorized: boolean; required_permission?: string };
+  };
+  n8n_telemetry: {
+    authorized: boolean;
+    required_permission?: string;
+    total_events?: number;
+    dispatched_or_callback?: number;
+    recent_events?: {
+      id: string;
+      module: string;
+      event_type: string;
+      delivery_status: string;
+      created_at: string;
+    }[];
+  };
 }

@@ -11,6 +11,7 @@ import type {
   IntakeSessionSummary,
   InventoryItem,
   LabResult,
+  LiveDashboardSnapshot,
   MedicalClaim,
   OCRScanRecord,
   PriorAuthorization,
@@ -596,5 +597,10 @@ export const api = {
 
   async listOperationsEvents(limit = 30): Promise<WorkflowEvent[]> {
     return apiFetch<WorkflowEvent[]>(`/api/v1/operations/workflow-events?limit=${limit}`);
+  },
+
+  // Unified Live Operations Dashboard
+  async getLiveDashboard(): Promise<LiveDashboardSnapshot> {
+    return apiFetch<LiveDashboardSnapshot>("/api/v1/dashboard/live");
   },
 };

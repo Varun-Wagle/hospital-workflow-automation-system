@@ -7,6 +7,7 @@ import {
   CalendarClock,
   ClipboardCheck,
   CreditCard,
+  LayoutDashboard,
   Lock,
   Package,
   ShieldCheck,
@@ -61,16 +62,26 @@ export default function SystemHubPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
-              Modules 1–5 Live &middot; Ready for Unified Live Dashboard
+              All 5 Modules + Unified Live Dashboard Active
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Hospital Workflow Automation System
             </h1>
             <p className="text-sm text-slate-600">
-              Starting with <strong>Module 1: Patient Intake &amp; Registration</strong> — mobile
-              pre-check-in synced to HL7 FHIR R4 EHR tables, RapidOCR ID &amp; insurance card
-              scanning, n8n event orchestration, and granular role-based data authority.
+              End-to-end hospital automation across Patient Intake &amp; OCR, Scheduling &amp;
+              Rostering, Revenue Cycle &amp; Claims Scrubbing, Ambient SOAP &amp; Lab Routing,
+              and Supply Chain / Bed Operations — unified in a role-scoped Live Command Center.
             </p>
+            <div className="pt-2">
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
+              >
+                <LayoutDashboard className="h-4 w-4 text-emerald-400" />
+                Open Live Operations Dashboard
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs shadow-2xs">
             <div className="text-slate-400">Active Persona</div>
