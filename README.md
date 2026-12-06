@@ -1,0 +1,49 @@
+# CareFlow OS — Hospital Workflow Automation System
+
+A modular, full-stack hospital workflow automation platform built with **FastAPI**, **Next.js**, **PostgreSQL**, **RapidOCR**, and **n8n**.
+
+## System Modules
+1. **Module 1: Patient Intake & Registration** *(Implemented & Active)*
+   - **Digital Pre-Check-In**: Mobile-first multi-step form for demographics, allergies, medications, medical history, and interactive HTML5 canvas consent signatures (`HIPAA`, `Treatment`, `Financial Responsibility`), synced directly into PostgreSQL EHR tables and formatted as an HL7 FHIR R4 Bundle.
+   - **OCR ID & Insurance Card Scanning**: Real `rapidocr-onnxruntime` extraction pipeline for Photo IDs and Insurance Cards with per-field confidence scoring, inline verification, and direct EHR synchronization.
+   - **Role-Based Data Authority (RBAC)**: 7 configurable hospital authority tiers (`patient` L10 -> `super_admin` L100) controlling field-level masking and workflow actions.
+   - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module1_patient_intake_workflow.json`](workflows/n8n/module1_patient_intake_workflow.json) with live outbound webhooks and FastAPI callback auditing.
+2. **Module 2: Appointment & Staff Scheduling** *(Planned)*
+3. **Module 3: Revenue Cycle & Insurance Billing** *(Planned)*
+4. **Module 4: Clinical Documentation & Triage Support** *(Planned)*
+5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*
+6. **Unified Live Operations Dashboard** *(Planned after Modules 1–5)*
+
+---
+
+## Quick Start
+
+### 1. Start PostgreSQL & n8n via Docker Compose
+```powershell
+docker compose up -d
+```
+- **PostgreSQL**: `localhost:5436` (database `hospital_ehr` + `n8n`)
+- **n8n Studio**: `http://localhost:5678`
+
+### 2. Start the FastAPI Backend (`http://localhost:8010`)
+```powershell
+cd backend
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8010
+```
+- Interactive API docs: `http://localhost:8010/docs`
+
+### 3. Start the Next.js Frontend (`http://localhost:3000`)
+```powershell
+cd frontend
+npm run dev
+```
+- **System Hub**: `http://localhost:3000`
+- **Module 1 Intake Console & OCR**: `http://localhost:3000/intake`
+- **Mobile Patient Pre-Check-In**: `http://localhost:3000/checkin?token=CHK-2048B`
+- **Authority & RBAC Matrix**: `http://localhost:3000/authority`
+
+### 4. Run Backend Tests
+```powershell
+cd backend
+.\.venv\Scripts\pytest.exe -v
+```

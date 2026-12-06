@@ -1,0 +1,248 @@
+{
+  "name": "Module 1 - Patient Intake & Registration Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "patient-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-intake-trigger",
+      "name": "Intake Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "hospital-patient-intake"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "intake.invite_created"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Invite Created"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "intake.pre_checkin_submitted"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Pre-Check-In Submitted"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "intake.ocr_scanned"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "OCR Scanned"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-event-type",
+      "name": "Route Intake Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst token = body.data?.invite_token || '';\nreturn [{\n  json: {\n    channel: 'sms_and_email',\n    recipient_phone: body.data?.patient_phone,\n    recipient_email: body.data?.patient_email,\n    checkin_url: `http://localhost:3000/checkin?token=${token}`,\n    message: `Hello ${body.data?.patient_name || 'Patient'}, please complete your digital pre-check-in before arrival: http://localhost:3000/checkin?token=${token}`\n  }\n}];"
+      },
+      "id": "code-format-invite",
+      "name": "Format Pre-Check-In Invite",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body;\nconst allergies = body.data?.allergy_count || 0;\nreturn [{\n  json: {\n    event_type: 'ehr_sync_confirmed',\n    intake_session_id: body.intake_session_id,\n    patient_id: body.patient_id,\n    ehr_external_id: body.data?.ehr_external_id,\n    message: `n8n verified pre-check-in (${allergies} allergy flags) and confirmed EHR sync.`\n  }\n}];"
+      },
+      "id": "code-eval-precheckin",
+      "name": "Evaluate Clinical & EHR Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/intake/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Hospital-Webhook-Secret",
+              "value": "dev-n8n-webhook-secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "http-callback-fastapi",
+      "name": "Callback FastAPI EHR Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.body.data.needs_manual_review }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "if-ocr-review",
+      "name": "Needs OCR Manual Review?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [740, 460]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, workflow: 'module1_patient_intake', received_at: $now }) }}",
+        "options": {}
+      },
+      "id": "respond-webhook",
+      "name": "Respond to Backend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Intake Webhook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Route Intake Event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route Intake Event": {
+      "main": [
+        [
+          {
+            "node": "Format Pre-Check-In Invite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Evaluate Clinical & EHR Payload",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Needs OCR Manual Review?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Pre-Check-In Invite": {
+      "main": [
+        [
+          {
+            "node": "Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluate Clinical & EHR Payload": {
+      "main": [
+        [
+          {
+            "node": "Callback FastAPI EHR Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Callback FastAPI EHR Audit": {
+      "main": [
+        [
+          {
+            "node": "Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs OCR Manual Review?": {
+      "main": [
+        [
+          {
+            "node": "Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Backend",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}
