@@ -1,11 +1,13 @@
 import type {
   Appointment,
   AuthSession,
+  ClinicalNote,
   CPTCodeItem,
   EligibilityVerification,
   ICD10CodeItem,
   IntakeSessionDetail,
   IntakeSessionSummary,
+  LabResult,
   MedicalClaim,
   OCRScanRecord,
   PriorAuthorization,
@@ -433,5 +435,74 @@ export const api = {
 
   async listBillingEvents(limit = 30): Promise<WorkflowEvent[]> {
     return apiFetch<WorkflowEvent[]>(`/api/v1/billing/workflow-events?limit=${limit}`);
+  },
+
+  // Module 4: Clinical Documentation & Triage Support
+  async listClinicalNotes(): Promise<ClinicalNote[]> {
+    return apiFetch<ClinicalNote[]>("/api/v1/clinical/notes");
+  },
+
+  async createAmbientScribeNote(payload: {
+    patient_name: string;
+    patient_email?: string;
+    department: string;
+    encounter_type: "outpatient_consult" | "urgent_triage" | "discharge";
+    clinician_name: string;
+    transcript: string;
+  }): Promise<ClinicalNote> {
+    return apiFetch<ClinicalNote>("/api/v1/clinical/notes/ambient-scribe", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateClinicalNote(
+    noteId: string,
+    patch: Partial<
+      Pick<ClinicalNote, "soap_subjective" | "soap_objective" | "soap_assessment" | "soap_plan">
+    >
+  ): Promise<ClinicalNote> {
+    return apiFetch<ClinicalNote>(`/api/v1/clinical/notes/${noteId}`, {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    });
+  },
+
+  async signClinicalNote(noteId: string): Promise<ClinicalNote> {
+    return apiFetch<ClinicalNote>(`/api/v1/clinical/notes/${noteId}/sign`, {
+      method: "POST",
+    });
+  },
+
+  async listLabResults(severity?: string): Promise<LabResult[]> {
+    const q = severity ? `?severity=${encodeURIComponent(severity)}` : "";
+    return apiFetch<LabResult[]>(`/api/v1/clinical/labs${q}`);
+  },
+
+  async ingestLabResult(payload: {
+    patient_name: string;
+    patient_email?: string;
+    test_name: string;
+    value: number;
+    unit?: string;
+  }): Promise<LabResult> {
+    return apiFetch<LabResult>("/api/v1/clinical/labs/ingest", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async acknowledgeLabAlert(
+    labId: string,
+    payload: { clinical_action_note: string; release_to_portal: boolean }
+  ): Promise<LabResult> {
+    return apiFetch<LabResult>(`/api/v1/clinical/labs/${labId}/acknowledge`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listClinicalEvents(limit = 30): Promise<WorkflowEvent[]> {
+    return apiFetch<WorkflowEvent[]>(`/api/v1/clinical/workflow-events?limit=${limit}`);
   },
 };

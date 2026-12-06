@@ -17,7 +17,11 @@ A modular, full-stack hospital workflow automation platform built with **FastAPI
    - **AI-Assisted Medical Coding & Claims Scrubbing**: Auto-suggests ICD-10-CM and CPT codes from clinical notes, flags missing modifiers (`-25`, `-95`, `-LT/-RT`), prior auth gaps, or inactive coverage, and supports 1-click auto-fix before claim submission.
    - **Prior Authorization Tracking**: Electronic 278 submission and payer portal status polling for imaging and procedures.
    - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module3_revenue_cycle_workflow.json`](workflows/n8n/module3_revenue_cycle_workflow.json).
-4. **Module 4: Clinical Documentation & Triage Support** *(Planned)*
+4. **Module 4: Clinical Documentation & Triage Support** *(Implemented & Active)*
+   - **Ambient Clinical Scribing**: Speech-to-text consultation dictation (browser Web Speech API + transcript synthesis) drafting structured SOAP notes and patient discharge summaries for physician review and sign-off.
+   - **Lab & Diagnostic Routing**: Flags critical lab values for immediate physician acknowledgment and auto-routes normal results directly to the patient portal with plain-language explanations.
+   - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module4_clinical_triage_workflow.json`](workflows/n8n/module4_clinical_triage_workflow.json).
+5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*
 5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*
 6. **Unified Live Operations Dashboard** *(Planned after Modules 1–5)*
 

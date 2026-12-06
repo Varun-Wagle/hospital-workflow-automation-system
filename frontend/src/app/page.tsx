@@ -38,7 +38,8 @@ const ROADMAP_MODULES = [
     title: "Clinical Documentation & Triage Support",
     summary: "Ambient SOAP scribing and critical lab value routing to physicians & portals.",
     icon: Stethoscope,
-    status: "Upcoming",
+    status: "Live & Active",
+    href: "/clinical",
   },
   {
     number: "05",
@@ -59,7 +60,7 @@ export default function SystemHubPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
-              Modules 1–3 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
+              Modules 1–4 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Hospital Workflow Automation System

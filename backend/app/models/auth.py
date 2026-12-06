@@ -47,6 +47,9 @@ class RolePolicy(Base):
     can_verify_eligibility: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_manage_claims: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_manage_prior_auth: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_view_clinical_notes: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_sign_clinical_notes: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    can_manage_lab_routing: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     can_manage_policies: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     updated_at: Mapped[datetime] = mapped_column(

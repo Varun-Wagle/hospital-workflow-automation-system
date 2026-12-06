@@ -1,5 +1,6 @@
 from app.models.auth import RolePolicy, User
 from app.models.billing import EligibilityVerification, MedicalClaim, PriorAuthorization
+from app.models.clinical import ClinicalNote, LabResult
 from app.models.intake import IntakeSession, OCRScanRecord, WorkflowEvent
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
 from app.models.scheduling import (
@@ -32,4 +33,6 @@ __all__ = [
     "EligibilityVerification",
     "MedicalClaim",
     "PriorAuthorization",
+    "ClinicalNote",
+    "LabResult",
 ]

@@ -8,6 +8,7 @@ from app.core.rbac import ROLE_DEFINITIONS
 from app.core.security import hash_password
 from app.models.auth import RolePolicy, User
 from app.models.billing import EligibilityVerification, MedicalClaim, PriorAuthorization
+from app.models.clinical import ClinicalNote, LabResult
 from app.models.intake import IntakeSession
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
 from app.models.scheduling import (
@@ -18,6 +19,7 @@ from app.models.scheduling import (
     WaitlistEntry,
 )
 from app.services.billing_engine import scrub_medical_claim, verify_insurance_eligibility
+from app.services.clinical_engine import evaluate_and_route_lab, synthesize_soap_and_discharge
 from app.services.ehr_sync import sync_patient_to_ehr
 from app.services.scheduling_engine import generate_dynamic_roster
 
@@ -83,6 +85,9 @@ def _ensure_role_policy_columns(db: Session) -> None:
         "can_verify_eligibility",
         "can_manage_claims",
         "can_manage_prior_auth",
+        "can_view_clinical_notes",
+        "can_sign_clinical_notes",
+        "can_manage_lab_routing",
     } - set(cols)
     if missing:
         for col in missing:
@@ -505,6 +510,91 @@ def ensure_seed_data(db: Session) -> None:
                         "note": "Electronic 278 request submitted to Availity / Aetna Portal.",
                     }
                 ],
+            )
+        )
+
+    # Seed Module 4: Ambient SOAP Note & Critical/Normal Lab Routing
+    existing_note = db.scalar(select(ClinicalNote).limit(1))
+    if not existing_note:
+        now = datetime.now(timezone.utc)
+        jordan = db.scalar(select(Patient).where(Patient.mrn == "MRN-2026-1001"))
+        transcript = (
+            "Patient Jordan Taylor presents for blood pressure follow-up and mild intermittent chest tightness over two days. "
+            "Vitals show BP 138/86, heart rate 84, temperature 98.4, SpO2 99%. "
+            "Physical exam reveals regular cardiac rhythm without murmur and clear lungs bilaterally. "
+            "Assessment is stable essential hypertension with atypical chest pain, rule out myocardial strain. "
+            "Plan is to continue Lisinopril 10 mg daily, order cardiac Troponin I and Basic Metabolic Panel, and follow up in 2 weeks."
+        )
+        soap = synthesize_soap_and_discharge(
+            transcript=transcript,
+            patient_name="Jordan Taylor",
+            encounter_type="outpatient_consult",
+            department="Internal Medicine",
+        )
+        db.add(
+            ClinicalNote(
+                note_number="SOAP-2026-4011",
+                patient_id=jordan.id if jordan else None,
+                patient_name="Jordan Taylor",
+                patient_email="jordan.taylor@example.com",
+                department="Internal Medicine",
+                encounter_type="outpatient_consult",
+                clinician_name="Dr. Sarah Patel, MD",
+                raw_transcript=transcript,
+                vitals=soap["vitals"],
+                soap_subjective=soap["soap_subjective"],
+                soap_objective=soap["soap_objective"],
+                soap_assessment=soap["soap_assessment"],
+                soap_plan=soap["soap_plan"],
+                discharge_summary=soap["discharge_summary"],
+                status="pending_review",
+            )
+        )
+
+        # Normal Potassium -> auto-routed to patient portal with plain-language summary
+        sev_k, low_k, high_k, panel_k, route_k, sum_k, rel_k = evaluate_and_route_lab("Potassium", 4.2, "mmol/L")
+        db.add(
+            LabResult(
+                accession_number="LAB-2026-9001",
+                patient_id=jordan.id if jordan else None,
+                patient_name="Jordan Taylor",
+                patient_email="jordan.taylor@example.com",
+                ordering_provider="Dr. Sarah Patel, MD",
+                test_panel=panel_k,
+                test_name="Potassium",
+                value=4.2,
+                unit="mmol/L",
+                reference_low=low_k,
+                reference_high=high_k,
+                severity=sev_k,
+                routing_destination=route_k,
+                plain_language_summary=sum_k,
+                portal_released=rel_k,
+                portal_released_at=now - timedelta(minutes=30),
+                collected_at=now - timedelta(hours=1),
+            )
+        )
+
+        # Critical Troponin I -> flagged for immediate physician alert (held from portal)
+        sev_t, low_t, high_t, panel_t, route_t, sum_t, rel_t = evaluate_and_route_lab("Troponin I", 0.42, "ng/mL")
+        db.add(
+            LabResult(
+                accession_number="LAB-2026-9002",
+                patient_name="Liam O'Connor",
+                patient_email="liam.oconnor@example.com",
+                ordering_provider="Dr. Amir Haddad, MD",
+                test_panel=panel_t,
+                test_name="Troponin I",
+                value=0.42,
+                unit="ng/mL",
+                reference_low=low_t,
+                reference_high=high_t,
+                severity=sev_t,
+                routing_destination=route_t,
+                plain_language_summary=sum_t,
+                portal_released=rel_t,
+                critical_acknowledged=False,
+                collected_at=now - timedelta(minutes=15),
             )
         )
 

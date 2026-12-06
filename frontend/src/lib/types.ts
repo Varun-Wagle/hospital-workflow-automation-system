@@ -26,6 +26,9 @@ export interface RolePolicy {
   can_verify_eligibility: boolean;
   can_manage_claims: boolean;
   can_manage_prior_auth: boolean;
+  can_view_clinical_notes: boolean;
+  can_sign_clinical_notes: boolean;
+  can_manage_lab_routing: boolean;
   can_manage_policies: boolean;
   updated_at: string;
 }
@@ -379,6 +382,56 @@ export interface MedicalClaim {
   updated_at: string;
 }
 
+export interface ClinicalNote {
+  id: string;
+  note_number: string;
+  patient_id?: string | null;
+  appointment_id?: string | null;
+  patient_name: string;
+  patient_email?: string | null;
+  department: string;
+  encounter_type: string;
+  clinician_name: string;
+  raw_transcript: string;
+  vitals: Record<string, string>;
+  soap_subjective: string;
+  soap_objective: string;
+  soap_assessment: string;
+  soap_plan: string;
+  discharge_summary: Record<string, string>;
+  status: string;
+  signed_by_name?: string | null;
+  signed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LabResult {
+  id: string;
+  accession_number: string;
+  patient_id?: string | null;
+  patient_name: string;
+  patient_email?: string | null;
+  ordering_provider: string;
+  test_panel: string;
+  test_name: string;
+  value: number;
+  unit: string;
+  reference_low: number;
+  reference_high: number;
+  severity: "normal" | "abnormal" | "critical";
+  routing_destination: "patient_portal" | "physician_alert_queue";
+  plain_language_summary: string;
+  portal_released: boolean;
+  portal_released_at?: string | null;
+  critical_acknowledged: boolean;
+  acknowledged_by_name?: string | null;
+  acknowledged_at?: string | null;
+  clinical_action_note?: string | null;
+  collected_at: string;
+  created_at: string;
+}
+
 export interface PriorAuthorization {
   id: string;
   auth_reference: string;
@@ -401,4 +454,54 @@ export interface PriorAuthorization {
   submitted_at?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface ClinicalNote {
+  id: string;
+  note_number: string;
+  patient_id?: string | null;
+  appointment_id?: string | null;
+  patient_name: string;
+  patient_email?: string | null;
+  department: string;
+  encounter_type: string;
+  clinician_name: string;
+  raw_transcript: string;
+  vitals: Record<string, string>;
+  soap_subjective: string;
+  soap_objective: string;
+  soap_assessment: string;
+  soap_plan: string;
+  discharge_summary: Record<string, string>;
+  status: string;
+  signed_by_name?: string | null;
+  signed_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LabResult {
+  id: string;
+  accession_number: string;
+  patient_id?: string | null;
+  patient_name: string;
+  patient_email?: string | null;
+  ordering_provider: string;
+  test_panel: string;
+  test_name: string;
+  value: number;
+  unit: string;
+  reference_low: number;
+  reference_high: number;
+  severity: "normal" | "abnormal" | "critical";
+  routing_destination: "patient_portal" | "physician_alert_queue";
+  plain_language_summary: string;
+  portal_released: boolean;
+  portal_released_at?: string | null;
+  critical_acknowledged: boolean;
+  acknowledged_by_name?: string | null;
+  acknowledged_at?: string | null;
+  clinical_action_note?: string | null;
+  collected_at: string;
+  created_at: string;
 }

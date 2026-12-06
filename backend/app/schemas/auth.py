@@ -35,6 +35,9 @@ class RolePolicyOut(BaseModel):
     can_verify_eligibility: bool
     can_manage_claims: bool
     can_manage_prior_auth: bool
+    can_view_clinical_notes: bool
+    can_sign_clinical_notes: bool
+    can_manage_lab_routing: bool
     can_manage_policies: bool
     updated_at: datetime
 
@@ -54,6 +57,9 @@ class RolePolicyUpdate(BaseModel):
     can_verify_eligibility: Optional[bool] = None
     can_manage_claims: Optional[bool] = None
     can_manage_prior_auth: Optional[bool] = None
+    can_view_clinical_notes: Optional[bool] = None
+    can_sign_clinical_notes: Optional[bool] = None
+    can_manage_lab_routing: Optional[bool] = None
     can_manage_policies: Optional[bool] = None
 
 

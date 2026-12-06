@@ -1,0 +1,170 @@
+{
+  "name": "Module 4 - Clinical Documentation (Ambient SOAP) & Lab Triage Routing",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clinical-triage",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-clinical-trigger",
+      "name": "Clinical Triage Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "hospital-clinical-triage"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "clinical.critical_lab_alert"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Critical Lab Alert"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "clinical.normal_lab_routed"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Normal Lab -> Portal"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "clinical.note_signed"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "SOAP Note Signed"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-clinical-event",
+      "name": "Route Clinical Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'critical_physician_paged', message: `CRITICAL LAB: ${b.data?.test_name} = ${b.data?.value} ${b.data?.unit} for ${b.data?.patient_name}. Immediate physician page dispatched.` } }];"
+      },
+      "id": "code-critical-page",
+      "name": "Page Attending Physician",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'portal_lab_released', message: `Normal ${b.data?.test_name} (${b.data?.value} ${b.data?.unit}) auto-released to patient portal for ${b.data?.patient_name}.` } }];"
+      },
+      "id": "code-portal-release",
+      "name": "Notify Patient Portal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'discharge_summary_finalized', message: `SOAP Note ${b.data?.note_number} signed by ${b.data?.signed_by}; discharge instructions ready.` } }];"
+      },
+      "id": "code-note-signed",
+      "name": "Archive Signed SOAP & Discharge",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/clinical/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Hospital-Webhook-Secret",
+              "value": "dev-n8n-webhook-secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "http-clinical-callback",
+      "name": "Callback FastAPI Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, workflow: 'module4_clinical_triage', received_at: $now }) }}",
+        "options": {}
+      },
+      "id": "respond-clinical",
+      "name": "Respond to Backend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Clinical Triage Webhook Trigger": {
+      "main": [[{ "node": "Route Clinical Event", "type": "main", "index": 0 }]]
+    },
+    "Route Clinical Event": {
+      "main": [
+        [{ "node": "Page Attending Physician", "type": "main", "index": 0 }],
+        [{ "node": "Notify Patient Portal", "type": "main", "index": 0 }],
+        [{ "node": "Archive Signed SOAP & Discharge", "type": "main", "index": 0 }],
+        [{ "node": "Respond to Backend", "type": "main", "index": 0 }]
+      ]
+    },
+    "Page Attending Physician": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Notify Patient Portal": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Archive Signed SOAP & Discharge": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Callback FastAPI Audit": {
+      "main": [[{ "node": "Respond to Backend", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}
