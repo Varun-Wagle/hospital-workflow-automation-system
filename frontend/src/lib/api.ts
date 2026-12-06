@@ -1,9 +1,14 @@
 import type {
   Appointment,
   AuthSession,
+  CPTCodeItem,
+  EligibilityVerification,
+  ICD10CodeItem,
   IntakeSessionDetail,
   IntakeSessionSummary,
+  MedicalClaim,
   OCRScanRecord,
+  PriorAuthorization,
   RolePolicy,
   ShiftSwapRequest,
   StaffMember,
@@ -328,5 +333,105 @@ export const api = {
 
   async listSchedulingEvents(limit = 30): Promise<WorkflowEvent[]> {
     return apiFetch<WorkflowEvent[]>(`/api/v1/scheduling/workflow-events?limit=${limit}`);
+  },
+
+  // Module 3: Revenue Cycle & Insurance Billing
+  async listEligibility(): Promise<EligibilityVerification[]> {
+    return apiFetch<EligibilityVerification[]>("/api/v1/billing/eligibility");
+  },
+
+  async verifyEligibility(payload: {
+    patient_name: string;
+    payer_name: string;
+    member_id: string;
+    verification_window?: "48h_auto" | "manual_desk";
+  }): Promise<EligibilityVerification> {
+    return apiFetch<EligibilityVerification>("/api/v1/billing/eligibility/verify", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async sweep48hEligibility(): Promise<EligibilityVerification[]> {
+    return apiFetch<EligibilityVerification[]>("/api/v1/billing/eligibility/sweep-48h", {
+      method: "POST",
+    });
+  },
+
+  async suggestCodes(payload: {
+    clinical_notes: string;
+    visit_type?: string;
+    department?: string;
+  }): Promise<{
+    icd10_codes: ICD10CodeItem[];
+    cpt_codes: CPTCodeItem[];
+    rationale: string;
+  }> {
+    return apiFetch("/api/v1/billing/coding/suggest", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async listClaims(): Promise<MedicalClaim[]> {
+    return apiFetch<MedicalClaim[]>("/api/v1/billing/claims");
+  },
+
+  async createClaim(payload: {
+    patient_name: string;
+    payer_name: string;
+    member_id: string;
+    rendering_provider?: string;
+    clinical_notes: string;
+    auto_code_from_notes?: boolean;
+    icd10_codes?: ICD10CodeItem[];
+    cpt_codes?: CPTCodeItem[];
+  }): Promise<MedicalClaim> {
+    return apiFetch<MedicalClaim>("/api/v1/billing/claims", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async autoFixClaim(claimId: string): Promise<MedicalClaim> {
+    return apiFetch<MedicalClaim>(`/api/v1/billing/claims/${claimId}/auto-fix`, {
+      method: "POST",
+    });
+  },
+
+  async submitClaim(claimId: string): Promise<MedicalClaim> {
+    return apiFetch<MedicalClaim>(`/api/v1/billing/claims/${claimId}/submit`, {
+      method: "POST",
+    });
+  },
+
+  async listPriorAuths(): Promise<PriorAuthorization[]> {
+    return apiFetch<PriorAuthorization[]>("/api/v1/billing/prior-auths");
+  },
+
+  async createPriorAuth(payload: {
+    patient_name: string;
+    payer_name: string;
+    member_id: string;
+    procedure_name: string;
+    cpt_code: string;
+    icd10_code: string;
+    ordering_provider?: string;
+    clinical_justification: string;
+  }): Promise<PriorAuthorization> {
+    return apiFetch<PriorAuthorization>("/api/v1/billing/prior-auths", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async pollPriorAuth(paId: string): Promise<PriorAuthorization> {
+    return apiFetch<PriorAuthorization>(`/api/v1/billing/prior-auths/${paId}/poll`, {
+      method: "POST",
+    });
+  },
+
+  async listBillingEvents(limit = 30): Promise<WorkflowEvent[]> {
+    return apiFetch<WorkflowEvent[]>(`/api/v1/billing/workflow-events?limit=${limit}`);
   },
 };

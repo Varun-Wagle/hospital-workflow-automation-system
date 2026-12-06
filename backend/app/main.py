@@ -23,8 +23,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    version="1.2.0",
-    description="Modular Hospital Workflow Automation System - Modules 1 & 2",
+    version="1.3.0",
+    description="Modular Hospital Workflow Automation System - Modules 1, 2 & 3",
     lifespan=lifespan,
 )
 
@@ -44,5 +44,5 @@ def health_check():
     return {
         "status": "ok",
         "service": settings.APP_NAME,
-        "active_modules": ["patient_intake", "appointment_scheduling"],
+        "active_modules": ["patient_intake", "appointment_scheduling", "revenue_cycle"],
     }

@@ -22,6 +22,8 @@ def dispatch_n8n_event(
         target_url = target_url_override
     elif module == "appointment_scheduling":
         target_url = settings.N8N_SCHEDULING_WEBHOOK_URL
+    elif module == "revenue_cycle":
+        target_url = settings.N8N_BILLING_WEBHOOK_URL
     else:
         target_url = settings.N8N_WEBHOOK_URL
     envelope = {

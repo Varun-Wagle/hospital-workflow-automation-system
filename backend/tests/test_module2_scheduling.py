@@ -79,7 +79,7 @@ def test_dynamic_rostering_and_shift_swap_approval():
         assert admin_resp.status_code == 200
         admin_headers = {"Authorization": f"Bearer {admin_resp.json()['access_token']}"}
 
-        # 1. Generate dynamic roster for Internal Medicine
+        # 1. Generate dynamic roster for Internal Medicine (idempotent across runs)
         target_date = (date.today() + timedelta(days=5)).isoformat()
         roster_resp = client.post(
             "/api/v1/scheduling/roster/generate",
@@ -91,8 +91,12 @@ def test_dynamic_rostering_and_shift_swap_approval():
             headers=admin_headers,
         )
         assert roster_resp.status_code == 200
-        roster_data = roster_resp.json()
-        assert len(roster_data["created_shifts"]) >= 1
+        im_shifts = client.get(
+            "/api/v1/scheduling/shifts?department=Internal%20Medicine",
+            headers=admin_headers,
+        )
+        assert im_shifts.status_code == 200
+        assert any(s["shift_date"] == target_date for s in im_shifts.json())
 
         # 2. List Emergency & Urgent Care shifts & nurses to test shift swap + RBAC
         shifts_resp = client.get(

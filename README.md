@@ -12,7 +12,11 @@ A modular, full-stack hospital workflow automation platform built with **FastAPI
    - **Automated Patient Reminders & Rescheduling**: Two-way SMS/WhatsApp reminders (`CONFIRM`, `CANCEL`, `RESCHEDULE`) with automatic waitlist backfilling when slots cancel.
    - **Dynamic Shift Rostering**: Rule-based doctor & nurse shift generator matching predicted patient volume, certifications, and weekly overtime caps, plus automated shift-swap eligibility validation and approval routing.
    - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module2_appointment_scheduling_workflow.json`](workflows/n8n/module2_appointment_scheduling_workflow.json).
-3. **Module 3: Revenue Cycle & Insurance Billing** *(Planned)*
+3. **Module 3: Revenue Cycle & Insurance Billing** *(Implemented & Active)*
+   - **Real-Time Insurance Eligibility Verification**: X12 270/271-style verification + automated 48-hour pre-appointment sweep checking active coverage, copays, and deductibles.
+   - **AI-Assisted Medical Coding & Claims Scrubbing**: Auto-suggests ICD-10-CM and CPT codes from clinical notes, flags missing modifiers (`-25`, `-95`, `-LT/-RT`), prior auth gaps, or inactive coverage, and supports 1-click auto-fix before claim submission.
+   - **Prior Authorization Tracking**: Electronic 278 submission and payer portal status polling for imaging and procedures.
+   - **n8n Workflow Automation**: Importable workflow in [`workflows/n8n/module3_revenue_cycle_workflow.json`](workflows/n8n/module3_revenue_cycle_workflow.json).
 4. **Module 4: Clinical Documentation & Triage Support** *(Planned)*
 5. **Module 5: Supply Chain, Pharmacy & Facility Operations** *(Planned)*
 6. **Unified Live Operations Dashboard** *(Planned after Modules 1–5)*

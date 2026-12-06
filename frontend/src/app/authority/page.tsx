@@ -18,6 +18,9 @@ const PERMISSION_COLUMNS: { key: keyof RolePolicy; label: string }[] = [
   { key: "can_manage_appointments", label: "Appointments" },
   { key: "can_manage_roster", label: "Shift Roster" },
   { key: "can_approve_shift_swaps", label: "Approve Swaps" },
+  { key: "can_verify_eligibility", label: "Eligibility" },
+  { key: "can_manage_claims", label: "Claims Scrub" },
+  { key: "can_manage_prior_auth", label: "Prior Auth" },
 ];
 
 export default function AuthorityMatrixPage() {

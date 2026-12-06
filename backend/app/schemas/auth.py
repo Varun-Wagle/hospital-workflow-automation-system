@@ -32,6 +32,9 @@ class RolePolicyOut(BaseModel):
     can_manage_appointments: bool
     can_manage_roster: bool
     can_approve_shift_swaps: bool
+    can_verify_eligibility: bool
+    can_manage_claims: bool
+    can_manage_prior_auth: bool
     can_manage_policies: bool
     updated_at: datetime
 
@@ -48,6 +51,9 @@ class RolePolicyUpdate(BaseModel):
     can_manage_appointments: Optional[bool] = None
     can_manage_roster: Optional[bool] = None
     can_approve_shift_swaps: Optional[bool] = None
+    can_verify_eligibility: Optional[bool] = None
+    can_manage_claims: Optional[bool] = None
+    can_manage_prior_auth: Optional[bool] = None
     can_manage_policies: Optional[bool] = None
 
 

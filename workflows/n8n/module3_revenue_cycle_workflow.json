@@ -1,0 +1,170 @@
+{
+  "name": "Module 3 - Revenue Cycle, Eligibility, Claims Scrubbing & Prior Auth",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "revenue-cycle",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-billing-trigger",
+      "name": "Revenue Cycle Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "hospital-revenue-cycle"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "billing.eligibility_verified"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Eligibility Verified"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "billing.claim_scrubbed"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Claim Scrubbed"
+            },
+            {
+              "conditions": {
+                "string": [
+                  {
+                    "value1": "={{ $json.body.event_type }}",
+                    "operation": "equals",
+                    "value2": "billing.prior_auth_polled"
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "Prior Auth Polled"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "switch-billing-event",
+      "name": "Route Revenue Cycle Event",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [470, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nconst active = b.data?.coverage_active;\nreturn [{ json: { event_type: 'eligibility_checked', message: `X12 271 for ${b.data?.patient_name}: ${active ? 'ACTIVE' : 'INACTIVE'} (copay $${b.data?.copay_primary})` } }];"
+      },
+      "id": "code-eligibility",
+      "name": "Evaluate Eligibility 271",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 140]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'claim_scrub_evaluated', message: `Claim ${b.data?.claim_number} scrubbed: score ${b.data?.scrub_score}/100 (${b.data?.status}).` } }];"
+      },
+      "id": "code-claim-scrub",
+      "name": "Route Clean vs Flagged Claim",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const b = $input.first().json.body;\nreturn [{ json: { event_type: 'prior_auth_status_sync', message: `Prior Auth ${b.data?.auth_reference} (CPT ${b.data?.cpt_code}) -> ${b.data?.status}` } }];"
+      },
+      "id": "code-prior-auth",
+      "name": "Update Prior Auth Alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [740, 460]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8010/api/v1/billing/n8n/callback",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Hospital-Webhook-Secret",
+              "value": "dev-n8n-webhook-secret"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "id": "http-billing-callback",
+      "name": "Callback FastAPI Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, workflow: 'module3_revenue_cycle', received_at: $now }) }}",
+        "options": {}
+      },
+      "id": "respond-billing",
+      "name": "Respond to Backend",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1250, 300]
+    }
+  ],
+  "connections": {
+    "Revenue Cycle Webhook Trigger": {
+      "main": [[{ "node": "Route Revenue Cycle Event", "type": "main", "index": 0 }]]
+    },
+    "Route Revenue Cycle Event": {
+      "main": [
+        [{ "node": "Evaluate Eligibility 271", "type": "main", "index": 0 }],
+        [{ "node": "Route Clean vs Flagged Claim", "type": "main", "index": 0 }],
+        [{ "node": "Update Prior Auth Alert", "type": "main", "index": 0 }],
+        [{ "node": "Respond to Backend", "type": "main", "index": 0 }]
+      ]
+    },
+    "Evaluate Eligibility 271": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Route Clean vs Flagged Claim": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Update Prior Auth Alert": {
+      "main": [[{ "node": "Callback FastAPI Audit", "type": "main", "index": 0 }]]
+    },
+    "Callback FastAPI Audit": {
+      "main": [[{ "node": "Respond to Backend", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1"
+}

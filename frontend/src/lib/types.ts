@@ -23,6 +23,9 @@ export interface RolePolicy {
   can_manage_appointments: boolean;
   can_manage_roster: boolean;
   can_approve_shift_swaps: boolean;
+  can_verify_eligibility: boolean;
+  can_manage_claims: boolean;
+  can_manage_prior_auth: boolean;
   can_manage_policies: boolean;
   updated_at: string;
 }
@@ -307,4 +310,95 @@ export interface ShiftSwapRequest {
   reviewed_at?: string | null;
   review_notes?: string | null;
   created_at: string;
+}
+
+export interface EligibilityVerification {
+  id: string;
+  patient_id?: string | null;
+  appointment_id?: string | null;
+  patient_name: string;
+  payer_name: string;
+  member_id: string;
+  service_date: string;
+  verification_window: string;
+  coverage_active: boolean;
+  plan_name: string;
+  copay_primary: number;
+  copay_specialist: number;
+  deductible_total: number;
+  deductible_remaining: number;
+  out_of_pocket_remaining: number;
+  coinsurance_pct: number;
+  status: string;
+  x12_271_summary: Record<string, unknown>;
+  checked_at: string;
+}
+
+export interface ICD10CodeItem {
+  code: string;
+  description: string;
+  confidence: number;
+}
+
+export interface CPTCodeItem {
+  code: string;
+  description: string;
+  modifiers: string[];
+  units: number;
+  charge: number;
+  confidence: number;
+}
+
+export interface ScrubIssue {
+  severity: "error" | "warning";
+  code: string;
+  field: string;
+  message: string;
+  auto_fix_hint?: string | null;
+}
+
+export interface MedicalClaim {
+  id: string;
+  claim_number: string;
+  patient_id?: string | null;
+  appointment_id?: string | null;
+  patient_name: string;
+  payer_name: string;
+  member_id: string;
+  rendering_provider: string;
+  clinical_notes: string;
+  icd10_codes: ICD10CodeItem[];
+  cpt_codes: CPTCodeItem[];
+  total_charge: number;
+  scrub_score: number;
+  scrub_issues: ScrubIssue[];
+  status: string;
+  ai_coding_rationale: string;
+  submitted_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PriorAuthorization {
+  id: string;
+  auth_reference: string;
+  patient_id?: string | null;
+  appointment_id?: string | null;
+  patient_name: string;
+  payer_name: string;
+  member_id: string;
+  procedure_name: string;
+  cpt_code: string;
+  icd10_code: string;
+  ordering_provider: string;
+  clinical_justification: string;
+  portal_name: string;
+  status: string;
+  payer_auth_number?: string | null;
+  poll_count: number;
+  last_polled_at?: string | null;
+  status_history: { timestamp: string; status: string; note: string }[];
+  submitted_at?: string | null;
+  created_at: string;
+  updated_at: string;
 }

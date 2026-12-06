@@ -30,7 +30,8 @@ const ROADMAP_MODULES = [
     title: "Revenue Cycle & Insurance Billing",
     summary: "48h eligibility verification, AI ICD-10/CPT coding scrub, and prior auth polling.",
     icon: CreditCard,
-    status: "Planned Next",
+    status: "Live & Active",
+    href: "/billing",
   },
   {
     number: "04",
@@ -58,7 +59,7 @@ export default function SystemHubPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-2xl space-y-2">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-100 px-3 py-1 text-xs font-semibold text-teal-800">
-              Modules 1 &amp; 2 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
+              Modules 1–3 Live &middot; PostgreSQL + FastAPI + Next.js + RapidOCR + n8n
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               Hospital Workflow Automation System

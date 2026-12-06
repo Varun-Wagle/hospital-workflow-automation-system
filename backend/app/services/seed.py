@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.core.rbac import ROLE_DEFINITIONS
 from app.core.security import hash_password
 from app.models.auth import RolePolicy, User
+from app.models.billing import EligibilityVerification, MedicalClaim, PriorAuthorization
 from app.models.intake import IntakeSession
 from app.models.patient import ConsentRecord, InsurancePolicy, MedicalHistory, Patient
 from app.models.scheduling import (
@@ -16,6 +17,7 @@ from app.models.scheduling import (
     VolumeForecast,
     WaitlistEntry,
 )
+from app.services.billing_engine import scrub_medical_claim, verify_insurance_eligibility
 from app.services.ehr_sync import sync_patient_to_ehr
 from app.services.scheduling_engine import generate_dynamic_roster
 
@@ -78,6 +80,9 @@ def _ensure_role_policy_columns(db: Session) -> None:
         "can_manage_appointments",
         "can_manage_roster",
         "can_approve_shift_swaps",
+        "can_verify_eligibility",
+        "can_manage_claims",
+        "can_manage_prior_auth",
     } - set(cols)
     if missing:
         for col in missing:
@@ -414,5 +419,93 @@ def ensure_seed_data(db: Session) -> None:
         )
         db.flush()
         generate_dynamic_roster(db, "Emergency & Urgent Care", today, days=2)
+
+    # Seed Module 3: Eligibility, Claim with Scrubber Demo, and Prior Authorization
+    existing_claim = db.scalar(select(MedicalClaim).limit(1))
+    if not existing_claim:
+        now = datetime.now(timezone.utc)
+        jordan = db.scalar(select(Patient).where(Patient.mrn == "MRN-2026-1001"))
+        jordan_appt = db.scalar(
+            select(Appointment).where(Appointment.confirmation_code == "APT-9012A")
+        )
+        verify_insurance_eligibility(
+            db,
+            patient_id=jordan.id if jordan else None,
+            appointment_id=jordan_appt.id if jordan_appt else None,
+            patient_name="Jordan Taylor",
+            payer_name="BlueCross BlueShield of Texas",
+            member_id="BCB99482710",
+            service_date=jordan_appt.scheduled_start if jordan_appt else now + timedelta(hours=24),
+            verification_window="48h_auto",
+        )
+
+        # Starter claim demonstrating missing Modifier -25 caught by scrubber
+        demo_claim = MedicalClaim(
+            claim_number="CLM-2026-1042",
+            patient_id=jordan.id if jordan else None,
+            appointment_id=jordan_appt.id if jordan_appt else None,
+            patient_name="Jordan Taylor",
+            payer_name="BlueCross BlueShield of Texas",
+            member_id="BCB99482710",
+            rendering_provider="Dr. Sarah Patel, MD",
+            clinical_notes=(
+                "Follow-up for essential hypertension on Lisinopril 10 mg daily; "
+                "new intermittent chest tightness evaluated with routine 12-lead ECG."
+            ),
+            icd10_codes=[
+                {"code": "I10", "description": "Essential (primary) hypertension", "confidence": 0.96},
+                {"code": "R07.9", "description": "Chest pain, unspecified", "confidence": 0.93},
+            ],
+            cpt_codes=[
+                {
+                    "code": "99214",
+                    "description": "Office/outpatient visit, moderate medical decision making",
+                    "modifiers": [],
+                    "units": 1,
+                    "charge": 165.0,
+                    "confidence": 0.94,
+                },
+                {
+                    "code": "93000",
+                    "description": "Electrocardiogram, routine ECG with interpretation",
+                    "modifiers": [],
+                    "units": 1,
+                    "charge": 85.0,
+                    "confidence": 0.95,
+                },
+            ],
+            ai_coding_rationale="Auto-extracted I10 + R07.9 and E/M 99214 + ECG 93000 from clinical notes.",
+        )
+        db.add(demo_claim)
+        db.flush()
+        scrub_medical_claim(db, demo_claim)
+
+        db.add(
+            PriorAuthorization(
+                auth_reference="PA-2026-3088",
+                patient_name="Liam O'Connor",
+                payer_name="Aetna PPO Commercial",
+                member_id="AET4482019",
+                procedure_name="Transthoracic Echocardiogram Complete",
+                cpt_code="93306",
+                icd10_code="I49.9",
+                ordering_provider="Dr. Amir Haddad, MD",
+                clinical_justification=(
+                    "Patient presents with recurrent palpitations and exertional dyspnea; "
+                    "baseline transthoracic echocardiogram ordered to evaluate LV function."
+                ),
+                portal_name="Availity / Aetna Portal",
+                status="submitted",
+                poll_count=0,
+                submitted_at=now - timedelta(hours=1),
+                status_history=[
+                    {
+                        "timestamp": (now - timedelta(hours=1)).isoformat(),
+                        "status": "submitted",
+                        "note": "Electronic 278 request submitted to Availity / Aetna Portal.",
+                    }
+                ],
+            )
+        )
 
     db.commit()

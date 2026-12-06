@@ -6,6 +6,7 @@
 3. Click **Add Workflow -> Import from File** and select any workflow from `workflows/n8n/` (mounted inside the container at `/home/node/.n8n-workflows/`):
    - **Module 1**: `module1_patient_intake_workflow.json` -> Webhook `http://localhost:5678/webhook/patient-intake`
    - **Module 2**: `module2_appointment_scheduling_workflow.json` -> Webhook `http://localhost:5678/webhook/appointment-scheduling`
+   - **Module 3**: `module3_revenue_cycle_workflow.json` -> Webhook `http://localhost:5678/webhook/revenue-cycle`
 4. Toggle each imported workflow **Active** / **Published**.
 
 ## Event Types Emitted by FastAPI
@@ -14,3 +15,6 @@
 
 ### Module 2 (`appointment_scheduling`)
 - `scheduling.appointment_created`, `scheduling.reminder_sent`, `scheduling.patient_reply_confirm`, `scheduling.patient_reply_cancel`, `scheduling.patient_reply_reschedule`, `scheduling.waitlist_backfilled`, `scheduling.roster_generated`, `scheduling.shift_swap_requested`, `scheduling.shift_swap_approved`, `scheduling.shift_swap_rejected`
+
+### Module 3 (`revenue_cycle`)
+- `billing.eligibility_verified`, `billing.claim_scrubbed`, `billing.claim_submitted`, `billing.prior_auth_submitted`, `billing.prior_auth_polled`
